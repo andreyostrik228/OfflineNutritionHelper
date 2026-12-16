@@ -20,8 +20,8 @@ medidas y causas, está en la cabecera de `STATE.md` (entradas del 2026-10-07 y
 
 ### 0.0 tricies quinquies Recetas «Cómo cocinar» revisadas, 2026-12-16 (lee esto antes que 0.0 tricies quater)
 
-- **Estado:** sello `20261216c`, **1417 tests en verde**. Sin desplegar: espera el
-  «да» del dueño. Lista y cifras en ROADMAP.md («Recetas «Cómo cocinar» revisadas»).
+- **Estado:** sello `20261216c`, **1417 tests en verde**. **Desplegado y empujado**
+  el 2026-12-16 (commit `5bc8999`): 236/236 en producción, 7 cabeceras. Lista y cifras en ROADMAP.md («Recetas «Cómo cocinar» revisadas»).
 - **Renombrar un plato:** cambia el nombre en `dishes.js`, `dish-steps.js`,
   `dish-instructions.js`, `dish-cuisine.js`, `food-ru.js`, `food-uk.js` (y el nombre
   entero en `food-en.js` si la composición por palabras no sirve), y añade la
