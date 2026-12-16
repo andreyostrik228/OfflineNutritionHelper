@@ -837,7 +837,7 @@ function run(t) {
     // violacion en vez de esconderla, que es el contrato.
     // (2026-11-06: con un acompañamiento en la comida, ver abajo; y otra vez
     // ese día, con la variedad de lo principal, ver abajo.)
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(result.meals.map(function (m) { return m.items.length; }))), [3, 3, 3, 2, 3]);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(result.meals.map(function (m) { return m.items.length; }))), [5, 3, 3, 3, 2]);
     // ── RECAPTURADO el 2026-09-13: raciones que se pueden servir ───────
     // applyServingQuantization() redondea cada fila a una ración de casa
     // (un yogur, media pieza, un cuarto de bote) y el redondeo es REAL: los
@@ -876,12 +876,24 @@ function run(t) {
     //   grasa      92,9 -> 76,8 g
     //   compra     14,83 -> 15,97 EUR (tope 16, sigue por debajo)
     // Sigue «perfect»/tier 0 sin violaciones.
-    assert.strictEqual(result.total.kcal, 2684.6000000000004);
-    assert.strictEqual(result.total.protein, 151.4);
-    assert.strictEqual(result.total.carbs, 343.3);
-    assert.strictEqual(result.total.fat, 76.8);
-    assert.strictEqual(result.total.cost, 6.17);
-    assert.strictEqual(result.total.purchaseCost, 15.97);
+    //
+    // ── RECAPTURADO el 2026-12-16: el reparto de macros ──────────────────
+    // Lo proteico y el hidrato de cada plato a la medida de la toma
+    // (repartirPorMacros), cada toma corrige lo que se desviaron las
+    // anteriores (objetivoDeLaToma), los hidratos cuentan al elegir plato y
+    // los de más se cambian por proteína. Cambio deliberado del algoritmo.
+    // Mejora en las cuatro cifras (objetivo 2822 kcal, P156 C400 G66):
+    //   kcal      2684,6 -> 2769   (-4,9% -> -1,9%)
+    //   proteína   151,4 -> 156,7  (-3% -> +0,4%)
+    //   hidratos   343,3 -> 357,4  (-14% -> -11%)
+    //   grasa       76,8 -> 73,1   (+16% -> +10%)
+    //   compra     15,97 -> 15,81 EUR (tope 16)
+    assert.strictEqual(result.total.kcal, 2769);
+    assert.strictEqual(result.total.protein, 156.7);
+    assert.strictEqual(result.total.carbs, 357.4);
+    assert.strictEqual(result.total.fat, 73.1);
+    assert.strictEqual(result.total.cost, 6.53);
+    assert.strictEqual(result.total.purchaseCost, 15.81);
     assert.strictEqual(result.report.status, "perfect");
     assert.strictEqual(result.report.tierUsed, 0);
     assert.deepStrictEqual(JSON.parse(JSON.stringify(result.report.violations)), []);
@@ -954,7 +966,7 @@ function run(t) {
     //   estado, tier y violations no cambian.
     // (2026-11-06: con acompañamientos en el desayuno y la comida, ver abajo;
     // y otra vez ese día, con la variedad de lo principal, ver abajo.)
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(result.meals.map(function (m) { return m.items.length; }))), [3, 6, 3, 3, 3]);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(result.meals.map(function (m) { return m.items.length; }))), [4, 5, 4, 2, 2]);
     // ── RECAPTURADO el 2026-09-13: raciones que se pueden servir ───────
     // Mismo cambio que en el golden-master de seed=42, y aquí EMPEORA. Se
     // escribe con su cifra porque es la verdad y porque el otro mejora: no
@@ -995,14 +1007,24 @@ function run(t) {
     // 204,3 g (objetivo 171), compra 19,66 -> 19,87 EUR (tope 20). Lo que
     // empeora es la etiqueta, y se apunta: «perfect»/tier 0 -> «adjusted»/
     // tier 1, un escalón de relajación para cuadrar el día. Sin violaciones.
-    assert.strictEqual(result.total.kcal, 3709.4999999999995);
-    assert.strictEqual(result.total.protein, 204.3);
-    assert.strictEqual(result.total.carbs, 501.30000000000007);
-    assert.strictEqual(result.total.fat, 94.4);
-    assert.strictEqual(result.total.cost, 7.92);
-    assert.strictEqual(result.total.purchaseCost, 19.87);
-    assert.strictEqual(result.report.status, "adjusted");
-    assert.strictEqual(result.report.tierUsed, 1);
+    //
+    // ── RECAPTURADO el 2026-12-16: el reparto de macros ──────────────────
+    // Mismo cambio que en seed=42 (objetivo 3871 kcal, P171 C614 G81). El
+    // reparto mejora y las kcal bajan un poco, y se dice con su cifra:
+    //   kcal      3709,5 -> 3606,3  (-4,2% -> -6,8%, dentro de tolerancia)
+    //   proteína   204,3 -> 195,9   (+19% -> +15%)
+    //   hidratos   501,3 -> 517,7   (-18% -> -16%)
+    //   grasa       94,4 -> 76,6    (+17% -> -5%)
+    //   compra     19,87 -> 19,96 EUR (tope 20)
+    // La etiqueta vuelve a «perfect»/tier 0, sin violaciones.
+    assert.strictEqual(result.total.kcal, 3606.2999999999997);
+    assert.strictEqual(result.total.protein, 195.9);
+    assert.strictEqual(result.total.carbs, 517.7);
+    assert.strictEqual(result.total.fat, 76.6);
+    assert.strictEqual(result.total.cost, 11.92);
+    assert.strictEqual(result.total.purchaseCost, 19.96);
+    assert.strictEqual(result.report.status, "perfect");
+    assert.strictEqual(result.report.tierUsed, 0);
     assert.deepStrictEqual(JSON.parse(JSON.stringify(result.report.violations)), []);
   });
 
@@ -1092,6 +1114,81 @@ function run(t) {
     });
     // Sin hueco no se toca.
     assert.strictEqual(s.rellenarConLoPagado(meals, despues, "mercadona", {}).changed, false);
+  });
+
+  // ── El reparto de macros (2026-12-16) ─────────────────────────────────
+  // «Исправь сначала это»: el plan con platos salía con el reparto que
+  // trajeran los platos (volumen con el 72% de sus hidratos, definición de
+  // mujer con el 150%). Tres piezas, cada una con su prueba.
+
+  function plano(x) { return JSON.parse(JSON.stringify(x)); }
+
+  function filaDe(s, nombre, gramos) {
+    var n = s.resolveIngredientNutrition(nombre);
+    var f = gramos / 100;
+    var precio = s.resolveIngredientPrice(nombre, "mercadona");
+    return { name: nombre, grams: gramos, kcal: n.kcal * f, protein: n.protein * f, carbs: n.carbs * f, fat: n.fat * f,
+      cost: (precio && precio.pricePer100g ? precio.pricePer100g : 0) * f };
+  }
+
+  t.test("objetivoDeLaToma(): la primera toma, su parte fija; las siguientes corrigen lo que se desvió el día", function () {
+    var s = sandboxConDespensa();
+    var perfil = { calories: 2000, protein: 150, carbs: 200, fats: 60 };
+    var nada = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+    var primera = plano(s.objetivoDeLaToma(perfil, 0.25, 1, 1, nada));
+    igual(primera, { kcal: 500, protein: 37.5, carbs: 50, fat: 15 }, "sin nada elegido, perfil x ratio, como siempre");
+    // Un desayuno de pan y fruta: hidratos de más, proteína de menos.
+    var llevado = { kcal: 500, protein: 15, carbs: 95, fat: 12 };
+    var segunda = s.objetivoDeLaToma(perfil, 0.25, 1, 0.75, llevado);
+    assert.ok(segunda.carbs < 200 * 0.25, "la comida pide menos hidratos que su parte fija: " + segunda.carbs);
+    assert.ok(segunda.protein > 150 * 0.25, "y más proteína: " + segunda.protein);
+    // Nunca por debajo de la mitad de su parte ni por encima de 1,6 veces.
+    var pasado = s.objetivoDeLaToma(perfil, 0.25, 1, 0.75, { kcal: 1900, protein: 10, carbs: 400, fat: 5 });
+    assert.ok(pasado.carbs >= 200 * 0.25 * 0.5 - 1e-9, "con los hidratos del día ya pasados, al menos la mitad de su parte");
+    assert.ok(pasado.protein <= 150 * 0.25 * 1.6 + 1e-9, "y la proteína, como mucho 1,6 veces su parte");
+  });
+
+  t.test("repartirPorMacros(): más hidrato y menos proteína si la toma lo pide, sin tocar la verdura ni pasar del tope", function () {
+    var s = sandboxConDespensa();
+    var items = [filaDe(s, "Pechuga de pollo", 200), filaDe(s, "Arroz blanco cocido", 150), filaDe(s, "Zanahoria", 100)];
+    var antes = plano(items);
+    // Una toma de volumen: poca proteína para tanto hidrato.
+    s.repartirPorMacros(items, { protein: 35, carbs: 90 }, 1);
+    assert.ok(items[0].grams < antes[0].grams, "el pollo baja: " + antes[0].grams + " -> " + items[0].grams);
+    assert.ok(items[1].grams > antes[1].grams, "el arroz sube: " + antes[1].grams + " -> " + items[1].grams);
+    assert.strictEqual(items[2].grams, 100, "la zanahoria es verdura, no el hidrato del plato");
+    assert.ok(items[0].grams >= antes[0].grams * 0.5 - 1 && items[1].grams <= antes[1].grams * 2 + 1, "entre la mitad y el doble");
+    var tope = s.topePorToma("Arroz blanco cocido", 1);
+    assert.ok(items[1].grams <= Math.max(tope, antes[1].grams), "el arroz no pasa de su tope de la toma (" + tope + " g)");
+    // Los macros siguen a los gramos.
+    assert.ok(Math.abs(items[1].carbs / items[1].grams - antes[1].carbs / antes[1].grams) < 1e-3);
+    // Sin objetivo de proteína o de hidratos, no se toca nada.
+    var otra = [filaDe(s, "Pechuga de pollo", 200)];
+    s.repartirPorMacros(otra, { protein: 0, carbs: 90 }, 1);
+    assert.strictEqual(otra[0].grams, 200);
+  });
+
+  t.test("cambiarHidratosPorProteina(): con hidratos de más y proteína de menos, baja el hidrato y sube lo proteico, sin legumbre ni más gasto", function () {
+    var s = sandboxConDespensa();
+    var meals = [
+      { key: "lunch", items: [filaDe(s, "Pasta cocida", 360), filaDe(s, "Pechuga de pollo", 120)] },
+      { key: "dinner", items: [filaDe(s, "Lentejas cocidas", 300), filaDe(s, "Pan blanco", 125)] }
+    ];
+    meals.forEach(function (m) { m.total = s.getMealTotals(m); });
+    var t0 = s.sumMeals(meals);
+    var perfil = { calories: t0.kcal, protein: t0.protein * 1.4, carbs: t0.carbs * 0.7 };
+    var presupuesto = 100;
+    assert.ok(s.cambiarHidratosPorProteina(meals, perfil, "mercadona", {}, presupuesto), "había algo que cambiar");
+    var t1 = s.sumMeals(meals);
+    assert.ok(t1.carbs < t0.carbs, "bajan los hidratos: " + t0.carbs + " -> " + t1.carbs);
+    assert.ok(t1.protein > t0.protein, "sube la proteína: " + t0.protein + " -> " + t1.protein);
+    assert.ok(t1.kcal >= perfil.calories * 0.9, "sin dejar el día corto de kcal: " + t1.kcal);
+    var lentejas = meals[1].items.filter(function (it) { return it.name === "Lentejas cocidas"; })[0];
+    assert.strictEqual(lentejas.grams, 300, "la legumbre es la proteína de un plan barato: no se baja");
+    assert.ok(s.computeDayPurchaseCost(meals, "mercadona", {}).purchaseCost <= presupuesto);
+    // Con los hidratos en su sitio, nada.
+    var bien = { calories: t1.kcal, protein: t1.protein, carbs: t1.carbs };
+    assert.strictEqual(s.cambiarHidratosPorProteina(meals, bien, "mercadona", {}, presupuesto), false);
   });
 }
 

@@ -635,6 +635,7 @@ registerI18nTable("en", {
   "ui.plan_margen_un_dia": "a shopping budget of {tope} €",
   "ui.plan_titular_presupuesto_imposible": "With {margen} it was not possible to put together a plan that fits in {tienda}, even trimming portions as far as is reasonable. The tightest plan that could be built needs to buy {comprar} € ({falta} € more than is available; the real use of ingredients is {uso} €, but the packs that have to be bought cost more).",
   "ui.plan_titular_presupuesto_justo": "It was not possible to complete all the meals within {margen}, although the final shopping cost ({comprar} €) practically reaches it — check the cooking time or the taste preference.",
+  "ui.plan_titular_presupuesto_corto": "With {margen} there is not enough for everything you need: the plan fits the money ({comprar} €), but reaches {kcal} of {kcalObjetivo} kcal and {prot} of {protObjetivo} g of protein. A bigger budget brings the plan closer.",
   // Lo que se relajó para poder montar el plan.
   "ui.plan_ajuste_sabor": "Dishes outside your taste preference were included.",
   "ui.plan_ajuste_tiempo": "Up to {min} min more preparation time than requested was allowed.",

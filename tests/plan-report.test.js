@@ -191,6 +191,14 @@ function run(t) {
     informes.push(de(intento(0, [{ type: "budget_infeasible" }])));
     informes.push(de(intento(2, [{ type: "budget", exceededBy: 0.9 }]), { planDays: 3, budgetPorDia: 8, budget: 8.24 }));
     informes.push(de(intento(1, [{ type: "budget" }], { kcal: 1, protein: 1, carbs: 1, fat: 1, cost: 5, purchaseCost: 8.003 })));
+    // Cabe en el dinero, pero el dinero no llega para las kcal (2026-12-16): de
+    // un día y de varios.
+    var corto = { kcal: 2100, protein: 100, carbs: 300, fat: 60, cost: 5, purchaseCost: 7.7 };
+    var conCorto = de(intento(1, [{ type: "calories", deltaPct: 30 }], corto));
+    assert.strictEqual(conCorto.status, "minimal", "kcal fuera de tolerancia es «minimal» aunque quepa en el dinero");
+    assert.strictEqual(conCorto.headlineKey, "ui.plan_titular_presupuesto_corto");
+    informes.push(conCorto);
+    informes.push(de(intento(0, [{ type: "protein", deltaG: 40 }], corto), { planDays: 3, budgetPorDia: 8, budget: 8.24 }));
     // El error técnico del propio generateDietPlan: se fuerza a que el generador lance.
     m.generateDietPlanTiered = function () { throw new Error("fallo forzado por la prueba"); };
     var roto = m.generateDietPlan(perfil, { budget: 8, cookTime: 35, taste: "mixed", store: "mercadona" });

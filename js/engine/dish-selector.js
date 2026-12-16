@@ -705,8 +705,21 @@ function macroFitScore(dish, target, scaleFactor) {
   var protein = dish.protein * scaleFactor;
   var kcalDev = Math.abs(kcal    - target.kcal)    / Math.max(target.kcal,    1);
   var protDev = Math.abs(protein - target.protein) / Math.max(target.protein, 0.01);
-  return Math.max(0, 100 - kcalDev * 35 - protDev * 50);
+  // Hidratos y grasa también cuentan (2026-12-16). Antes solo kcal y
+  // proteína, y el plan salía con el reparto que trajeran los platos:
+  // volumen a 3.671 kcal con el 72% de sus hidratos; definición de mujer con
+  // el 150% de los hidratos y el 65% de la proteína. Pesan menos que la
+  // proteína: el reparto de hidratos y grasa admite más holgura.
+  var carbDev = (target.carbs > 0 && isFinite(dish.carbs))
+    ? Math.abs(dish.carbs * scaleFactor - target.carbs) / target.carbs : 0;
+  var fatDev = (target.fat > 0 && isFinite(dish.fat))
+    ? Math.abs(dish.fat * scaleFactor - target.fat) / target.fat : 0;
+  return Math.max(0, 100 - kcalDev * 35 - protDev * 50 - carbDev * MACRO_FIT_PESO_HIDRATOS - fatDev * MACRO_FIT_PESO_GRASA);
 }
+
+/** Peso de los hidratos y de la grasa en macroFitScore (medido con la auditoría de macros, 12 perfiles). */
+var MACRO_FIT_PESO_HIDRATOS = 25;
+var MACRO_FIT_PESO_GRASA = 10;
 
 /**
  * Premia usar la cuota orientativa cuando hay margen; penaliza elegir
@@ -1308,9 +1321,11 @@ function buildPlaceholderDish(category) {
  *                                       (fase de simplificación); si no se
  *                                       da, se calcula del objetivo calórico
  *                                       como antes
+ * @param {{reparto:boolean}} [opciones] - reparto: lo proteico y el hidrato
+ *   a la medida de los macros de la toma (repartirPorMacros)
  * @returns {object} - meal con items, total, spent, prep
  */
-function buildMealFromDish(dish, mealKey, mealLabel, target, storeId, forcedScaleFactor) {
+function buildMealFromDish(dish, mealKey, mealLabel, target, storeId, forcedScaleFactor, opciones) {
   var rawScale = target.kcal / Math.max(dish.kcal, 1);
   var scaleFactor = (typeof forcedScaleFactor === "number")
     ? forcedScaleFactor
@@ -1369,11 +1384,112 @@ function buildMealFromDish(dish, mealKey, mealLabel, target, storeId, forcedScal
     });
   });
 
+  if (opciones && opciones.reparto) repartirPorMacros(meal.items, target, factorTope);
+
   meal.total = getMealTotals(meal);
   meal.spent = round2(spentMeal(meal));
   meal.prep  = dish.prep;
   meal.store = storeId || DEFAULT_STORE_ID;
   return meal;
+}
+
+/**
+ * Entre qué múltiplos de la escala del plato puede quedar lo proteico y lo
+ * que es hidrato al repartir (repartirPorMacros).
+ */
+// Barrido con la auditoría de macros (12 perfiles x 8 semillas x 3 días):
+// 0,6-1,6 deja los hidratos a un 16,5% de media; 0,5-2 a un 16,0% y mejora
+// también kcal, proteína y grasa; 0,4-2,5 ya empeora (17,0%).
+var REPARTO_MIN = 0.5;
+var REPARTO_MAX = 2;
+/** Parte de las kcal de una fila que la hace "lo proteico" / "el hidrato" del plato. */
+var REPARTO_PROTEICO = 0.45;
+var REPARTO_HIDRATO = 0.55;
+/**
+ * kcal por 100 g por debajo de las cuales un hidrato es verdura (zanahoria,
+ * tomate, calabacín: 18-41), no el hidrato del plato (arroz cocido 130,
+ * patata 77, pan 265). Sin esto la zanahoria subía a 439 g.
+ */
+var HIDRATO_KCAL_MIN_100G = 60;
+
+/**
+ * ¿Es esta fila el hidrato del plato (arroz, pasta, pan, patata, avena,
+ * fruta dulce) y no verdura ni legumbre?
+ * @param {object} it - fila de un meal (grams, kcal, protein, carbs)
+ * @param {number} parte - parte mínima de las kcal que vienen de hidratos
+ * @returns {boolean}
+ */
+function esHidratoDelPlato(it, parte) {
+  if (!it || !(it.kcal > 0) || !(it.grams > 0)) return false;
+  if (!(it.carbs * 4 >= parte * it.kcal)) return false;
+  return it.kcal * 100 / it.grams >= HIDRATO_KCAL_MIN_100G;
+}
+
+/**
+ * Reparte la ración de un plato entre lo proteico y el hidrato según los
+ * macros de la toma (2026-12-16), en vez de escalarlo todo igual.
+ *
+ * ── Por qué ─────────────────────────────────────────────────────────────
+ * Escalar el plato entero hasta las kcal de la toma arrastra sus
+ * proporciones: los platos del catálogo llevan un 25-35% de kcal de
+ * proteína, así que quien come 3.600 kcal con un 20% de proteína recibía
+ * proteína de más (cara) e hidratos de menos, y con el presupuesto gastado
+ * en pollo el día se quedaba corto de kcal. Medido: volumen a 20 € con el
+ * 114% de su proteína, el 72% de sus hidratos y el 89% de sus kcal. Quien
+ * define con mucha proteína, al revés. Una persona hace lo mismo en casa:
+ * más arroz y el mismo filete, o media ración de pasta y más pollo.
+ *
+ * Resuelve las dos escalas (lo proteico, el hidrato) que llevan la toma a
+ * su proteína y sus hidratos, con lo demás (verdura, aceite) tal cual, y
+ * las deja entre REPARTO_MIN y REPARTO_MAX: el plato sigue siendo el plato.
+ * Nada sube por encima de su tope de la toma (topePorToma).
+ *
+ * @param {object[]} items - filas del meal, se modifican en su sitio
+ * @param {{protein:number, carbs:number}} target
+ * @param {number} [factorTope]
+ */
+function repartirPorMacros(items, target, factorTope) {
+  if (!items || !items.length || !target || !(target.protein > 0) || !(target.carbs > 0)) return;
+  var grupoP = [], grupoC = [];
+  var o = { protein: 0, carbs: 0 };
+  items.forEach(function (it) {
+    if (!(it.kcal > 0) || !(it.grams > 0)) return;
+    if (it.protein * 4 >= REPARTO_PROTEICO * it.kcal) grupoP.push(it);
+    else if (esHidratoDelPlato(it, REPARTO_HIDRATO)) grupoC.push(it);
+    else { o.protein += it.protein; o.carbs += it.carbs; }
+  });
+  function suma(grupo, k) { return grupo.reduce(function (s, it) { return s + (it[k] || 0); }, 0); }
+  var a11 = suma(grupoP, "protein"), a12 = suma(grupoC, "protein");
+  var a21 = suma(grupoP, "carbs"),   a22 = suma(grupoC, "carbs");
+  var bP = target.protein - o.protein, bC = target.carbs - o.carbs;
+  var sP = 1, sC = 1;
+  var det = a11 * a22 - a12 * a21;
+  if (grupoP.length && grupoC.length && Math.abs(det) > 1e-6) {
+    sP = (bP * a22 - a12 * bC) / det;
+    sC = (a11 * bC - bP * a21) / det;
+  } else if (grupoP.length && a11 > 0) {
+    sP = (bP - a12) / a11;
+  } else if (grupoC.length && a22 > 0) {
+    sC = (bC - a21) / a22;
+  } else {
+    return;
+  }
+  function acotar(s) { return Math.min(REPARTO_MAX, Math.max(REPARTO_MIN, isFinite(s) ? s : 1)); }
+  sP = acotar(sP);
+  sC = acotar(sC);
+  function escalar(it, s) {
+    var tope = (typeof topePorToma === "function") ? topePorToma(it.name, factorTope) : null;
+    if (tope && 1 < s && tope < it.grams * s) s = Math.max(1, tope / it.grams);
+    if (Math.abs(s - 1) < 1e-3) return;
+    it.grams   = Math.round(it.grams * s);
+    it.kcal    = round1(it.kcal * s);
+    it.protein = round1(it.protein * s);
+    it.carbs   = round1(it.carbs * s);
+    it.fat     = round1(it.fat * s);
+    it.cost    = round2(it.cost * s);
+  }
+  grupoP.forEach(function (it) { escalar(it, sP); });
+  grupoC.forEach(function (it) { escalar(it, sC); });
 }
 
 // ── Regla del 25% ────────────────────────────────────────────────────────

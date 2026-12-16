@@ -528,6 +528,7 @@ registerI18nTable("es", {
   "ui.plan_margen_un_dia": "{tope} € de presupuesto de compra",
   "ui.plan_titular_presupuesto_imposible": "Con {margen} no ha sido posible montar un plan que quepa en {tienda}, ni siquiera recortando raciones al máximo razonable. El plan más ajustado que se ha podido construir necesita comprar {comprar} € ({falta} € más de lo disponible; el uso real de ingredientes es de {uso} €, pero los paquetes que hay que comprar cuestan más).",
   "ui.plan_titular_presupuesto_justo": "No ha sido posible completar todas las tomas dentro de {margen}, aunque el coste de compra final ({comprar} €) prácticamente lo alcanza — revisa el tiempo de cocina o la preferencia de sabor.",
+  "ui.plan_titular_presupuesto_corto": "Con {margen} no llega para todo lo que necesitas: el plan cabe en el dinero ({comprar} €), pero se queda en {kcal} kcal de {kcalObjetivo} y {prot} g de proteína de {protObjetivo}. Con más presupuesto el plan llega más cerca.",
   // Lo que se relajó para poder montar el plan.
   "ui.plan_ajuste_sabor": "Se incluyeron platos fuera de tu preferencia de sabor.",
   "ui.plan_ajuste_tiempo": "Se permitió hasta {min} min más de preparación de lo solicitado.",

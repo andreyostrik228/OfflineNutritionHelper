@@ -18,10 +18,57 @@ llevan al final un bloque «actualización 2026-10-08»). El diario fechado, con
 medidas y causas, está en la cabecera de `STATE.md` (entradas del 2026-10-07 y
 2026-10-08).
 
+### 0.0 tricies quater El reparto de macros del plan con platos, 2026-12-16 (lee esto antes que 0.0 tricies ter)
+
+- **Estado:** sello `20261216a`, **1417 tests en verde**. Sin commit ni despliegue.
+  El dueño: «Исправь сначала это а потом уже дальше работать будем» (el balance
+  de macros que pidió que se le recordara). Detalle y cifras en ROADMAP.md, fila
+  «Macros del plan con platos».
+- **La causa:** el motor solo miraba kcal y proteína, y escalaba cada plato
+  ENTERO hasta las kcal de la toma. Los platos llevan un 25-35% de kcal de
+  proteína, así que el volumen recibía pollo de más (caro: se comía el
+  presupuesto) e hidratos de menos; la definición con mucha proteína, al revés.
+- **Lo que cambió, en el orden en que actúa:**
+  - `objetivoDeLaToma()` (plan-generator.js): cada toma apunta a lo que falta del
+    día (60% de corrección, `CORRECCION_ENTRE_TOMAS`), entre 0,5 y 1,6 veces su
+    parte fija. La primera toma, su parte de siempre.
+  - `macroFitScore()` (dish-selector.js): los hidratos (peso 25) y la grasa (10)
+    cuentan al elegir plato.
+  - `repartirPorMacros()` (dish-selector.js, desde `buildMealFromDish` con
+    `{reparto: true}`; solo al generar, no en «Cambiar»): lo proteico y el
+    hidrato del plato se escalan por separado hacia la proteína y los hidratos de
+    la toma, entre 0,5 y 2 veces, nunca por encima de `topePorToma`. La verdura no
+    es «el hidrato» (`esHidratoDelPlato`: menos de 60 kcal/100 g no cuenta; sin
+    eso la zanahoria subía a 439 g).
+  - `rebalancePlan()`: sube la proteína con lo más proteico POR KCAL y solo lo que
+    es sobre todo proteína (por gramo ganaba la legumbre y traía hidratos), y los
+    hidratos con el hidrato de verdad de la comida o la cena.
+  - `anadirGuarniciones()`: primero lo que más falta (lácteo si la proteína va más
+    corta que los hidratos), sin pan con los hidratos ya pasados, y una ración más
+    de un acompañamiento ya puesto si no cabe otro (`_otraRacionDeGuarnicion`,
+    como mucho dos raciones contadas en gramos).
+  - `cambiarHidratosPorProteina()`, el último paso: con hidratos > 110% y
+    proteína < 100%, baja el hidrato (nunca legumbre, nunca por debajo de la mitad)
+    y devuelve las kcal en proteína (`_subirProteina`, con tope de toma y de día y
+    sin pasar del presupuesto) o en lácteo.
+  - `buildCompromiseReport()`: kcal o proteína fuera de tolerancia es «minimal»
+    aunque quepa en el dinero (antes salía «adjusted» con un 44% de kcal de menos),
+    con titular nuevo `ui.plan_titular_presupuesto_corto` en los cuatro idiomas.
+- **Medir:** `node scripts/qa/macros.cjs . 10 3` (12 perfiles; ~35 s). Con
+  `SET='{"CONSTANTE":valor}'` se barre una constante sin tocar el código.
+- **Golden-master recapturados** (los dos mejoran el reparto; seed=7 baja kcal de
+  -4,2% a -6,8% y vuelve a «perfect»). `per-meal-editing`: el caso «sin
+  alternativa» ahora vacía las otras tomas, porque una cena hecha solo con lo que
+  sobra del desayuno no cuesta nada y sí cabía.
+- **Queda:** lo que es dinero. A 8-12 € el corte de mujer no llega a su proteína
+  (0,64 a 8 €) y el volumen grande no llega a sus kcal (0,86 a 12 €); el titular lo
+  dice ahora con las cifras.
+
 ### 0.0 tricies ter Segunda vuelta por Chrome, 2026-11-10/11 (lee esto antes que 0.0 tricies bis)
 
-- **Estado:** sello `20261111f`, **1414 tests en verde**. Sin commit ni despliegue:
-  van juntos con los 14 arreglos de 0.0 tricies bis. La lista completa, con dónde y
+- **Estado:** sello `20261111f`, **1414 tests en verde**. **Desplegado y empujado**
+  el 2026-11-11 (commit `c259131`, junto con los 14 arreglos de 0.0 tricies bis):
+  236/236 en producción, 7 cabeceras. La lista completa, con dónde y
   qué queda, en ROADMAP.md («Segunda vuelta por el Chrome del dueño»).
 - **Lo que hay que saber para tocarlo:**
   - `markPurchaseDone()` apunta como ajuste a mano lo desmarcado: si no,
@@ -45,8 +92,8 @@ medidas y causas, está en la cabecera de `STATE.md` (entradas del 2026-10-07 y
     carrusel abre ahí (`irAlDia`) y el resumen y el horario son de ese día
     (`diaDeHoyEnPlan` en `rerenderCurrentPlan`). Los puntos del carrusel salen del
     scroll de la pista, no siempre del día 1.
-- **Queda:** el balance de macros del motor con objetivos grandes de volumen y con
-  corte barato. **El dueño pidió que se le recuerde.**
+- **Queda:** ~~el balance de macros del motor~~ hecho el 2026-12-16, ver 0.0
+  tricies quater.
 
 ### 0.0 tricies bis Una vuelta por el Chrome del dueño: 14 arreglos, 2026-11-10 (lee esto antes que 0.0 tricies semel)
 

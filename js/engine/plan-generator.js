@@ -1179,6 +1179,51 @@ function generateDietPlanTiered(profile, data) {
 }
 
 /**
+ * Cuánto corrige cada toma lo que se desviaron las anteriores (0 = nada,
+ * cada toma su parte fija; 1 = todo lo que falta, repartido entre las que
+ * quedan). Y entre qué múltiplos de su parte fija se queda el objetivo de
+ * una toma, para que un desayuno muy desviado no deje la cena en nada.
+ */
+var CORRECCION_ENTRE_TOMAS = 0.6;
+/** Lo proteico y el hidrato de cada plato a la medida de la toma (repartirPorMacros, dish-selector.js). */
+var REPARTO_POR_MACROS = true;
+var OBJETIVO_TOMA_MIN = 0.5;
+var OBJETIVO_TOMA_MAX = 1.6;
+
+/**
+ * Objetivo de macros de una toma (2026-12-16). Antes era siempre su parte
+ * fija del día (perfil x ratio), y lo que se desviaba una toma no lo
+ * corregía nadie: un desayuno de pan y fruta dejaba el día con hidratos de
+ * más aunque la comida y la cena pudieran compensarlo. Ahora mezcla esa
+ * parte fija con lo que de verdad falta del día, repartido entre las tomas
+ * que quedan por elegir.
+ *
+ * @param {object} profile - calories, protein, carbs, fats
+ * @param {number} ratio - parte del día de esta toma
+ * @param {number} ratioTotal - suma de las partes de todas las tomas del día
+ * @param {number} ratioRestante - suma de las partes de esta toma y las siguientes
+ * @param {{kcal,protein,carbs,fat}} llevado - lo que suman las tomas ya elegidas
+ * @returns {{kcal,protein,carbs,fat}}
+ */
+function objetivoDeLaToma(profile, ratio, ratioTotal, ratioRestante, llevado) {
+  var dia = { kcal: profile.calories, protein: profile.protein, carbs: profile.carbs, fat: profile.fats };
+  var parte = ratio / (ratioTotal || 1);
+  var cuota = ratioRestante > 0 ? ratio / ratioRestante : 1;
+  var objetivo = {};
+  Object.keys(dia).forEach(function (k) {
+    var total = isFiniteNum(dia[k]) ? dia[k] : 0;
+    // La parte fija de siempre: perfil x ratio (las partes de MEAL_DEFS suman 1).
+    var fija = total * ratio;
+    var lleva = (llevado && isFiniteNum(llevado[k])) ? llevado[k] : 0;
+    var falta = Math.max(0, total - lleva) * cuota;
+    var mezcla = fija + CORRECCION_ENTRE_TOMAS * (falta - fija);
+    var base = total * parte;
+    objetivo[k] = Math.min(Math.max(mezcla, base * OBJETIVO_TOMA_MIN), Math.max(base, fija) * OBJETIVO_TOMA_MAX);
+  });
+  return objetivo;
+}
+
+/**
  * Construye y evalúa un plan candidato completo para un nivel de
  * relajación de tiempo/sabor/tope-25% dado, con asignación de presupuesto
  * DINÁMICA entre tomas (ver allocateMealCap).
@@ -1226,14 +1271,14 @@ function attemptPlanAtTier(profile, data, tier, pantryState) {
   });
 
   var remainingBudget = data.budget;
+  // Lo que llevan las tomas ya elegidas hoy: la siguiente apunta a lo que
+  // falta (objetivoDeLaToma), no a su parte fija del día.
+  var llevado = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  var ratioTotal = mealDefs.reduce(function (s, d) { return s + d.ratio; }, 0) || 1;
 
   var meals = mealDefs.map(function (def, index) {
-    var target = {
-      kcal:    profile.calories * def.ratio,
-      protein: profile.protein  * def.ratio,
-      carbs:   profile.carbs    * def.ratio,
-      fat:     profile.fats     * def.ratio
-    };
+    var ratioRestante = mealDefs.slice(index).reduce(function (s, d) { return s + d.ratio; }, 0);
+    var target = objetivoDeLaToma(profile, def.ratio, ratioTotal, ratioRestante, llevado);
 
     var reserveForRest = mealDefs.slice(index + 1).reduce(function (sum, d) {
       return sum + minCostByCategory[d.category];
@@ -1284,7 +1329,10 @@ function attemptPlanAtTier(profile, data, tier, pantryState) {
       placeholderInfo.push({ category: def.category, reason: pick.reason, minPossibleCost: pick.minPossibleCost, mealCap: mealCap });
     }
 
-    var meal = buildMealFromDish(dish, def.key, def.label, target, store, scaleFactor);
+    // Reparto por macros solo con un plato de verdad a su ración: uno
+    // encogido por dinero (simplified) ya va al mínimo que cabe.
+    var meal = buildMealFromDish(dish, def.key, def.label, target, store, scaleFactor,
+      { reparto: !!pick.dish && !pick.simplified && REPARTO_POR_MACROS });
 
     // Coste de compra MARGINAL real de esta toma, medido con lo ya
     // comprometido ANTES de sumar esta toma — luego se compromete (para
@@ -1294,6 +1342,10 @@ function attemptPlanAtTier(profile, data, tier, pantryState) {
     var marginalSpend = estimateItemsMarginalPurchaseCost(meal.items, committedGrams, store, pantryState);
     addItemsToPurchaseState(committedGrams, meal.items);
     remainingBudget = round2(remainingBudget - marginalSpend);
+    llevado.kcal += meal.total.kcal || 0;
+    llevado.protein += meal.total.protein || 0;
+    llevado.carbs += meal.total.carbs || 0;
+    llevado.fat += meal.total.fat || 0;
     return meal;
   });
 
@@ -1388,8 +1440,10 @@ function attemptPlanAtTier(profile, data, tier, pantryState) {
   // Bajar gramos puede dejar un ingrediente justo pasado del borde de un
   // envase (501 g con envases de 125): los bordes, otra vez.
   if (topados) applyPortionSanity(meals, store, profile.calories);
-  var guarniciones = anadirGuarniciones(meals, profile.calories, store, pantryState, data.budget, profile.protein);
-  if (topados || guarniciones.changed) {
+  var guarniciones = anadirGuarniciones(meals, profile.calories, store, pantryState, data.budget, profile.protein, profile.carbs);
+  // Y el reparto: hidratos de más con proteína de menos (2026-12-16).
+  var cambiados = cambiarHidratosPorProteina(meals, profile, store, pantryState, data.budget);
+  if (topados || guarniciones.changed || cambiados) {
     total = sumMeals(meals);
     var compraFinal = computeDayPurchaseCost(meals, store, pantryState);
     total.purchaseCost = compraFinal.purchaseCost;
@@ -2291,9 +2345,12 @@ function _llevaHidrato(meal) {
  * @param {object|null} pantryState
  * @param {number} [budget] - compra del día; sin él, sin tope
  * @param {number} [proteinaObjetivo] - si el día va corto, primero el lácteo
+ * @param {number} [hidratosObjetivo] - con él, el lácteo va primero solo si
+ *   la proteína va más corta que los hidratos, y el pan sale de la lista si
+ *   los hidratos ya pasan del objetivo (2026-12-16)
  * @returns {{changed:boolean, anadidos:string[]}}
  */
-function anadirGuarniciones(meals, targetKcal, storeId, pantryState, budget, proteinaObjetivo) {
+function anadirGuarniciones(meals, targetKcal, storeId, pantryState, budget, proteinaObjetivo, hidratosObjetivo) {
   var res = { changed: false, anadidos: [] };
   if (!(targetKcal > 0) || !meals || !meals.length) return res;
   if (typeof resolveIngredientNutrition !== "function" || typeof resolveIngredientPrice !== "function") return res;
@@ -2325,11 +2382,18 @@ function anadirGuarniciones(meals, targetKcal, storeId, pantryState, budget, pro
     if (!peor || 0.97 < peorRatio) break;
 
     var principal = peor.key === "lunch" || peor.key === "dinner";
-    var faltaProteina = proteinaObjetivo > 0 && sumMeals(meals).protein < proteinaObjetivo * 0.95;
+    var hoy = sumMeals(meals);
+    var rProt = proteinaObjetivo > 0 ? hoy.protein / proteinaObjetivo : Infinity;
+    var rHid = hidratosObjetivo > 0 ? hoy.carbs / hidratosObjetivo : Infinity;
+    // Lo que más falta, primero: con hidratos más cortos que la proteína, la
+    // fruta va antes que el lácteo aunque a la proteína le falte un poco.
+    var faltaProteina = rProt < 0.95 && rProt <= rHid;
     var postres = faltaProteina ? GUARNICION_LACTEO.concat(GUARNICION_FRUTA) : GUARNICION_FRUTA.concat(GUARNICION_LACTEO);
     // En la mesa española el pan va con casi todo: primero si el plato no trae
-    // su hidrato, y si ya lo trae (arroz, pasta), después del postre.
-    var lista = !principal ? postres.slice()
+    // su hidrato, y si ya lo trae (arroz, pasta), después del postre. Con los
+    // hidratos del día ya pasados, sin pan.
+    var sinPan = rHid > 1.1;
+    var lista = (!principal || sinPan) ? postres.slice()
       : (_llevaHidrato(peor) ? postres.concat(GUARNICION_PAN) : GUARNICION_PAN.concat(postres));
     if (peor.key === "snack" || peor.key === "snack2") lista = lista.concat(GUARNICION_FRUTOS_SECOS);
     // Variedad: dentro de cada clase, primero lo que hoy sale menos (el mismo
@@ -2387,10 +2451,226 @@ function anadirGuarniciones(meals, targetKcal, storeId, pantryState, budget, pro
       res.anadidos.push(peor.key + ":" + nombre);
       puesto = true;
     }
-    if (!puesto) sinSitio.push(peor);
+    // Sin sitio para otro acompañamiento: una ración más de uno que ya lleva
+    // (2026-12-16). Quien come 3.600 kcal llenaba sus tres clases (pan, fruta,
+    // lácteo) y se quedaba un 10% corto; dos rebanadas más de pan o un segundo
+    // yogur es lo que haría en casa. Nunca más de GUARNICION_RACIONES_MAX.
+    if (!puesto) puesto = _otraRacionDeGuarnicion(peor, meals, falta, storeId, pantryState, sinPan, faltaProteina, cabeEnElPresupuesto);
+    if (puesto) { res.changed = true; continue; }
+    sinSitio.push(peor);
   }
   return res;
 }
+
+/** Raciones de un mismo acompañamiento en una toma, como mucho. */
+var GUARNICION_RACIONES_MAX = 2;
+
+/**
+ * Sube una ración un acompañamiento que la toma ya lleva (ver
+ * anadirGuarniciones). Primero la clase que más le falta al día.
+ * @returns {boolean} si subió alguno
+ */
+function _otraRacionDeGuarnicion(meal, meals, falta, storeId, pantryState, sinPan, faltaProteina, cabeEnElPresupuesto) {
+  var orden = faltaProteina ? ["lacteo", "fruta", "pan"] : ["pan", "fruta", "lacteo"];
+  var candidatos = (meal.items || []).filter(function (it) {
+    var c = it.guarnicion ? _claseDeGuarnicion(it.name) : null;
+    if (!c || orden.indexOf(c) === -1) return false;
+    if (c === "pan" && sinPan) return false;
+    // Por gramos, no por veces: el pan de una toma muy corta ya sale doble.
+    return it.grams + _racionDeGuarnicion(it.name, storeId) <= GUARNICION_RACIONES_MAX * _racionDeGuarnicion(it.name, storeId) + 1;
+  }).sort(function (a, b) {
+    return orden.indexOf(_claseDeGuarnicion(a.name)) - orden.indexOf(_claseDeGuarnicion(b.name));
+  });
+  for (var i = 0; i < candidatos.length; i++) {
+    var it = candidatos[i];
+    var racion = _racionDeGuarnicion(it.name, storeId);
+    if (!(racion > 0) || !(it.grams > 0)) continue;
+    var kcalRacion = it.kcal * racion / it.grams;
+    if (falta * 1.5 < kcalRacion) continue;
+    if (!_guarnicionCabeEnElDia(meals, it.name, racion, storeId, pantryState)) continue;
+    var antes = { grams: it.grams, kcal: it.kcal, protein: it.protein, carbs: it.carbs, fat: it.fat, cost: it.cost };
+    var f = (it.grams + racion) / it.grams;
+    it.grams = Math.round(it.grams + racion);
+    it.kcal = round1(it.kcal * f);
+    it.protein = round1(it.protein * f);
+    it.carbs = round1(it.carbs * f);
+    it.fat = round1(it.fat * f);
+    it.cost = round2(it.cost * f);
+    if (!cabeEnElPresupuesto()) {
+      Object.keys(antes).forEach(function (k) { it[k] = antes[k]; });
+      continue;
+    }
+    meal.total = getMealTotals(meal);
+    meal.spent = round2(spentMeal(meal));
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Hidratos de más y proteína de menos: se cambia una cosa por la otra
+ * (2026-12-16). Los platos de definición con legumbre, pan o pasta dejaban
+ * a una mujer de 62 kg con el 150% de sus hidratos y el 65% de su proteína,
+ * con las kcal en su sitio, así que ningún paso anterior lo tocaba: todos
+ * miran kcal y proteína por separado.
+ *
+ * Baja de ración en ración (o un 15% si no hay ración de casa) el
+ * ingrediente con más hidratos de los que son sobre todo hidrato, y deja
+ * que anadirGuarniciones devuelva las kcal con un lácteo. Nunca baja una
+ * fila por debajo de una ración ni de la mitad de lo que tenía al empezar;
+ * un acompañamiento sí puede salir entero. Bajar nunca encarece la compra.
+ *
+ * @param {object[]} meals
+ * @param {object} profile - calories, protein, carbs
+ * @param {string} storeId
+ * @param {object|null} pantryState
+ * @param {number} budget
+ * @returns {boolean} si cambió algo
+ */
+function cambiarHidratosPorProteina(meals, profile, storeId, pantryState, budget) {
+  if (!meals || !meals.length || !(profile && profile.carbs > 0 && profile.protein > 0 && profile.calories > 0)) return false;
+  var cambio = false;
+  // Gramos de cada fila al empezar (filas y gramos en paralelo: ES5, sin Map).
+  var filas = [], gramosIniciales = [];
+  meals.forEach(function (m) { (m.items || []).forEach(function (it) { filas.push(it); gramosIniciales.push(it.grams); }); });
+  function inicialDe(it) { var i = filas.indexOf(it); return i === -1 ? it.grams : gramosIniciales[i]; }
+
+  for (var vuelta = 0; vuelta < HIDRATOS_POR_PROTEINA_VUELTAS; vuelta++) {
+    var t = sumMeals(meals);
+    var rHid = t.carbs / profile.carbs;
+    var rProt = t.protein / profile.protein;
+    if (!(rHid > HIDRATOS_DE_MAS) || !(rProt < 1)) break;
+    // Si lo quitado no ha vuelto (sin sitio ni dinero para el lácteo), parar
+    // antes de dejar el día corto de kcal.
+    if (t.kcal < profile.calories * KCAL_MINIMAS_AL_CAMBIAR) break;
+
+    var mejor = null, mejorMeal = null, mejorPaso = 0;
+    meals.forEach(function (m) {
+      (m.items || []).forEach(function (it) {
+        if (!(it.grams > 0) || !(it.kcal > 0)) return;
+        // Ni la verdura (esHidratoDelPlato): quitar zanahoria no arregla nada.
+        if (!esHidratoDelPlato(it, HIDRATO_DOMINANTE)) return;
+        // La legumbre no: es hidrato, pero también la proteína de un plan
+        // barato, y bajarla quita justo lo que falta.
+        if (it.protein * 4 >= PROTEINA_EN_UN_HIDRATO * it.kcal) return;
+        var unidad = (typeof resolveServingUnit === "function") ? resolveServingUnit(it.name, storeId, it.papel) : null;
+        var paso;
+        if (it.guarnicion) {
+          paso = Math.min(it.grams, _racionDeGuarnicion(it.name, storeId));
+        } else if (unidad && unidad.g > 0) {
+          paso = unidad.split === "media" ? unidad.g / 2 : (unidad.split === "cuarto" ? unidad.g / 4 : unidad.g);
+        } else {
+          paso = Math.max(20, Math.round(it.grams * 0.15 / 10) * 10);
+        }
+        var queda = it.grams - paso;
+        if (!it.guarnicion) {
+          var suelo = Math.max(paso, inicialDe(it) * 0.5);
+          if (queda + 1e-9 < suelo) return;
+        } else if (queda < -1e-9) {
+          return;
+        }
+        if (!mejor || it.carbs > mejor.carbs) { mejor = it; mejorMeal = m; mejorPaso = paso; }
+      });
+    });
+    if (!mejor) break;
+
+    if (mejor.guarnicion && mejor.grams - mejorPaso < 1) {
+      mejorMeal.items.splice(mejorMeal.items.indexOf(mejor), 1);
+    } else {
+      var f = (mejor.grams - mejorPaso) / mejor.grams;
+      mejor.grams = Math.round(mejor.grams - mejorPaso);
+      mejor.kcal = round1(mejor.kcal * f);
+      mejor.protein = round1(mejor.protein * f);
+      mejor.carbs = round1(mejor.carbs * f);
+      mejor.fat = round1(mejor.fat * f);
+      mejor.cost = round2(mejor.cost * f);
+    }
+    mejorMeal.total = getMealTotals(mejorMeal);
+    mejorMeal.spent = round2(spentMeal(mejorMeal));
+    cambio = true;
+    // Las kcal que se van vuelven en proteína: primero subiendo lo proteico
+    // que ya lleva el día, y si no cabe, con un lácteo de acompañamiento.
+    var quitadas = t.kcal - sumMeals(meals).kcal;
+    if (!_subirProteina(meals, mejorMeal, quitadas, profile.calories, storeId, pantryState, budget)) {
+      anadirGuarniciones(meals, profile.calories, storeId, pantryState, budget, profile.protein, profile.carbs);
+    }
+  }
+  return cambio;
+}
+
+/**
+ * Sube lo proteico del día (sobre todo proteína, por debajo de su tope de la
+ * toma) unas `kcal`, primero en la toma `preferida`. Una fila cada vez, y se
+ * deshace si la compra pasa del presupuesto.
+ * @returns {boolean} si subió algo
+ */
+function _subirProteina(meals, preferida, kcal, kcalDia, storeId, pantryState, budget) {
+  if (!(kcal > 0)) return false;
+  var factorTope = (typeof factorDeTopes === "function") ? factorDeTopes(kcalDia) : 1;
+  var opciones = [];
+  // Tampoco por encima del tope del DÍA (getCuratedPortionCaps): las claras
+  // de dos tomas sumaban 627 g con un tope de 550.
+  var delDia = sumIngredientGrams(meals);
+  var topesDia = getCuratedPortionCaps();
+  meals.forEach(function (m) {
+    (m.items || []).forEach(function (it) {
+      if (!(it.grams > 0) || !(it.kcal > 0) || it.guarnicion) return;
+      if (!(it.protein * 4 >= PROTEINA_DOMINANTE * it.kcal)) return;
+      var tope = (typeof topePorToma === "function") ? topePorToma(it.name, factorTope) : null;
+      var hueco = tope ? tope - it.grams : it.grams;
+      var topeDia = topesDia[it.name];
+      if (topeDia) hueco = Math.min(hueco, topeDia - (delDia[it.name] || 0));
+      if (!(hueco >= 10)) return;
+      opciones.push({ it: it, m: m, hueco: hueco, densidad: it.protein / it.kcal });
+    });
+  });
+  opciones.sort(function (a, b) {
+    return ((b.m === preferida) - (a.m === preferida)) || (b.densidad - a.densidad);
+  });
+  for (var i = 0; i < opciones.length; i++) {
+    var o = opciones[i], it = o.it;
+    var kcalPorG = it.kcal / it.grams;
+    // En raciones de casa si las tiene (un huevo, un yogur), si no de 5 en 5 g.
+    var unidad = (typeof resolveServingUnit === "function") ? resolveServingUnit(it.name, storeId, it.papel) : null;
+    var paso = (unidad && unidad.g > 0)
+      ? (unidad.split === "media" ? unidad.g / 2 : (unidad.split === "cuarto" ? unidad.g / 4 : unidad.g))
+      : 5;
+    var mas = Math.min(Math.floor(o.hueco / paso + 1e-9), Math.round(kcal / kcalPorG / paso)) * paso;
+    if (!(mas >= Math.max(10, paso - 1e-9))) continue;
+    var antes = { grams: it.grams, kcal: it.kcal, protein: it.protein, carbs: it.carbs, fat: it.fat, cost: it.cost };
+    var f = (it.grams + mas) / it.grams;
+    it.grams = Math.round(it.grams + mas);
+    it.kcal = round1(it.kcal * f);
+    it.protein = round1(it.protein * f);
+    it.carbs = round1(it.carbs * f);
+    it.fat = round1(it.fat * f);
+    it.cost = round2(it.cost * f);
+    var compra = (budget > 0 && isFinite(budget) && typeof computeDayPurchaseCost === "function")
+      ? computeDayPurchaseCost(meals, storeId, pantryState).purchaseCost : 0;
+    if (budget + 0.005 < compra) {
+      Object.keys(antes).forEach(function (k) { it[k] = antes[k]; });
+      continue;
+    }
+    o.m.total = getMealTotals(o.m);
+    o.m.spent = round2(spentMeal(o.m));
+    return true;
+  }
+  return false;
+}
+
+/** Una fila es "sobre todo proteína" si de ahí sale esta parte de sus kcal. */
+var PROTEINA_DOMINANTE = 0.5;
+
+/** Vueltas como mucho de cambiarHidratosPorProteina. */
+var HIDRATOS_POR_PROTEINA_VUELTAS = 8;
+/** Por encima de esta fracción de su objetivo, los hidratos del día sobran. */
+var HIDRATOS_DE_MAS = 1.1;
+/** Una fila es "sobre todo hidrato" si de ahí sale esta parte de sus kcal. */
+var HIDRATO_DOMINANTE = 0.6;
+/** Un hidrato con esta parte de sus kcal en proteína (lentejas, garbanzos) no se baja. */
+var PROTEINA_EN_UN_HIDRATO = 0.2;
+/** Por debajo de esta fracción de las kcal del día, no se quita más hidrato. */
+var KCAL_MINIMAS_AL_CAMBIAR = 0.94;
 
 /**
  * Mayor ración CURADA de cada ingrediente x PORTION_CAP_MULTIPLIER.
@@ -2723,9 +3003,16 @@ function buildCompromiseReport(attempt, profile, data) {
   var hasBudgetIssue = attempt.violations.some(function (v) {
     return v.type === "budget_infeasible" || v.type === "budget";
   });
+  // Lo mismo con las kcal o la proteína fuera de tolerancia (más de un 15%,
+  // verifyPlanFeasibility): un día de 3.871 kcal con 8 € que sale a 2.149
+  // no está "ajustado", es lo mínimo que da el dinero (2026-12-16). Antes
+  // solo lo decía si además se pasaba del presupuesto.
+  var hasMacroIssue = attempt.violations.some(function (v) {
+    return v.type === "calories" || v.type === "protein";
+  });
   if (attempt.tier === 0 && attempt.violations.length === 0) {
     status = "perfect";
-  } else if (attempt.tier >= MAX_RELAXATION_TIER || hasBudgetIssue) {
+  } else if (attempt.tier >= MAX_RELAXATION_TIER || hasBudgetIssue || hasMacroIssue) {
     status = "minimal";
   } else {
     status = "adjusted";
@@ -2765,6 +3052,26 @@ function buildCompromiseReport(attempt, profile, data) {
     headlineParams = enMargen
       ? { margen: margen, tienda: storeName, comprar: achieved, falta: shortfall, uso: round2(attempt.total.cost) }
       : { margen: margen, comprar: achieved };
+  } else if (hasMacroIssue) {
+    // Cabe en el dinero pero el dinero no llega para lo que hace falta comer
+    // (2026-12-16): se dice con las cifras, no con el titular genérico.
+    var compraHecha = round2(attempt.total.purchaseCost);
+    var margenCorto = data.planDays > 1
+      ? { key: "ui.plan_margen_varios_dias", params: { porDia: data.budgetPorDia, dias: data.planDays, tope: data.budget } }
+      : { key: "ui.plan_margen_un_dia", params: { tope: data.budget } };
+    headlineParams = {
+      margen: margenCorto, comprar: compraHecha,
+      kcal: Math.round(attempt.total.kcal), kcalObjetivo: Math.round(profile.calories),
+      prot: Math.round(attempt.total.protein), protObjetivo: Math.round(profile.protein)
+    };
+    headlineKey = "ui.plan_titular_presupuesto_corto";
+    var elMargenCorto = data.planDays > 1
+      ? data.budgetPorDia + " € al día (en un plan de " + data.planDays + " días este día " +
+        "puede llegar a " + data.budget + " €, porque los paquetes se reparten entre todos)"
+      : data.budget + " € de presupuesto de compra";
+    headline = "Con " + elMargenCorto + " no llega para todo lo que necesitas: el plan cabe en el dinero (" +
+      compraHecha + " €), pero se queda en " + headlineParams.kcal + " kcal de " + headlineParams.kcalObjetivo +
+      " y " + headlineParams.prot + " g de proteína de " + headlineParams.protObjetivo + ". Con más presupuesto el plan llega más cerca.";
   }
 
   return {
@@ -2956,8 +3263,19 @@ function rebalancePlan(meals, profile) {
     if (pGap > 15 && lunch)  scaleMainProteinUp(lunch,  Math.min(40, pGap * 2), factorTope);
     if (pGap > 25 && dinner) scaleMainProteinUp(dinner, Math.min(40, (pGap - 15) * 2), factorTope);
 
-    if (cGap > 25 && lunch) {
-      var carbItem = lunch.items.find(function (i) { return i.carbs > 5; });
+    if (cGap > 25) {
+      // El hidrato de verdad (arroz, pasta, pan), no la primera fila con algo
+      // de hidratos, que podía ser el pollo empanado (2026-12-16). En la
+      // comida, y si ya está en su tope, en la cena.
+      var esHidrato = function (i) { return esHidratoDelPlato(i, HIDRATO_DOMINANTE); };
+      var carbItem = null;
+      [lunch, dinner].forEach(function (m) {
+        if (carbItem || !m) return;
+        carbItem = m.items.filter(esHidrato).filter(function (i) {
+          var tope = (typeof topePorToma === "function") ? topePorToma(i.name, factorTope) : null;
+          return !tope || i.grams < tope;
+        })[0] || null;
+      });
       if (carbItem) scaleItemUp(carbItem, Math.min(60, cGap * 1.5), factorTope);
     }
 
@@ -2989,12 +3307,18 @@ function scaleMainProteinUp(meal, addProteins, factorTope) {
     // Lo que ya está en su tope de la toma no sube más (2026-11-06).
     var tope = (typeof topePorToma === "function") ? topePorToma(item.name, factorTope) : null;
     if (tope && tope <= item.grams) return;
-    var ratio = item.protein / item.grams;
+    // Lo más proteico POR KCAL, y solo lo que es sobre todo proteína
+    // (2026-12-16). Por gramo ganaba la legumbre o la pasta de un plato sin
+    // carne, y subir proteína traía el doble de hidratos: definición de
+    // mujer, de 1,20 a 1,44 veces sus hidratos en este paso.
+    if (!(item.kcal > 0) || !(item.protein * 4 >= PROTEINA_DOMINANTE * item.kcal)) return;
+    var ratio = item.protein / item.kcal;
     if (ratio > bestRatio) { bestRatio = ratio; best = item; }
   });
   if (!best || best.grams >= 350) return;
 
-  var addG = Math.min(60, Math.round(addProteins / Math.max(bestRatio, 0.01)));
+  var porGramo = best.protein / best.grams;
+  var addG = Math.min(60, Math.round(addProteins / Math.max(porGramo, 0.01)));
   scaleItemUp(best, addG, factorTope);
 }
 

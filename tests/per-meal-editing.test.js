@@ -386,13 +386,21 @@ function run(t) {
     var s = freshEngineSandbox();
     var profile = s.calculateProfile({ weight: 82, height: 178, age: 27, sex: "male", activity: 1.55, workouts: 4, goal: "recomp" });
     var result = s.generateDietPlan(profile, { budget: 20, cookTime: 30, taste: "mixed", store: "mercadona" });
-    var before = JSON.parse(JSON.stringify(result.meals));
+    // Las otras tomas sin ingredientes (2026-12-16): con ellas, una cena hecha
+    // solo con lo que sobra de sus envases (huevos, pan, tomate del desayuno)
+    // no cuesta nada más y SÍ cabe, que es lo correcto. Aquí se quiere el
+    // caso sin alternativa, así que nada sobra de ningún envase.
+    var meals = JSON.parse(JSON.stringify(result.meals)).map(function (m) {
+      if (m.key !== "dinner") m.items = [];
+      return m;
+    });
+    var before = JSON.parse(JSON.stringify(meals));
 
-    // Con 1 € para el día entero no hay combinación posible: es el caso que el
-    // test de arriba evita con la semilla; aquí se comprueba explícitamente.
-    var regen = s.regeneratePlanMeal(result.meals, "dinner", { budget: 1, cookTime: 30, taste: "mixed" }, "mercadona", null);
+    // Con 1 céntimo para el día entero no hay combinación posible: es el caso
+    // que el test de arriba evita con la semilla; aquí se comprueba explícitamente.
+    var regen = s.regeneratePlanMeal(meals, "dinner", { budget: 0.01, cookTime: 30, taste: "mixed" }, "mercadona", null);
     assert.strictEqual(regen.error, "no_alternative_found");
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(result.meals)), before, "sin alternativa, el array de tomas no se toca");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(meals)), before, "sin alternativa, el array de tomas no se toca");
   });
 
   t.test("regeneratePlanMeal(): mealKey desconocido -> error, nunca lanza; sin dayOptions.budget usa Infinity", function () {
