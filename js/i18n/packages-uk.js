@@ -60,7 +60,6 @@ registerPackageTable("uk", {
 
   // ── Con aclaracion: el peso escurrido, los cortes, lo que rinde ──────
   "bola (peso escurrido)":          _ukFormas("кулька", "кульки", "кульок", "кульки", "(вага без рідини)"),
-  "bolsa (cocida al vacío)":        _ukFormas("пакет", "пакети", "пакетів", "пакета", "(варене, вакуумне)"),
   "bote (peso escurrido)":          _ukFormas("банка", "банки", "банок", "банки", "(вага без рідини)"),
   "paquete (escurrido)":            _ukFormas("упаковка", "упаковки", "упаковок", "упаковки", "(без рідини)"),
   "pack de 2 paquetes":             _ukFormas("упаковка", "упаковки", "упаковок", "упаковки", "з 2 пачок"),

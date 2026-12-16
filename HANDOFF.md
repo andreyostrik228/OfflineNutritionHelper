@@ -18,9 +18,28 @@ llevan al final un bloque «actualización 2026-10-08»). El diario fechado, con
 medidas y causas, está en la cabecera de `STATE.md` (entradas del 2026-10-07 y
 2026-10-08).
 
+### 0.0 tricies quinquies Recetas «Cómo cocinar» revisadas, 2026-12-16 (lee esto antes que 0.0 tricies quater)
+
+- **Estado:** sello `20261216c`, **1417 tests en verde**. Sin desplegar: espera el
+  «да» del dueño. Lista y cifras en ROADMAP.md («Recetas «Cómo cocinar» revisadas»).
+- **Renombrar un plato:** cambia el nombre en `dishes.js`, `dish-steps.js`,
+  `dish-instructions.js`, `dish-cuisine.js`, `food-ru.js`, `food-uk.js` (y el nombre
+  entero en `food-en.js` si la composición por palabras no sirve), y añade la
+  pareja vieja → nueva a `DISH_NAME_RENAMES`: los planes guardados llevan el nombre
+  viejo y `nombrePlatoVigente()` lo traduce en las cuatro entradas.
+- **Cambiar un paso:** la frase española es la clave de la traducción. Cambiarla
+  deja la vieja huérfana y la nueva sin traducir: añádela a una tanda nueva de
+  cada idioma y vuelve a generar (`node scripts/i18n/construir-steps.js en|ru|uk`;
+  `pendientes.js` lista lo que falta). Las claves huérfanas no rompen nada, pero
+  `construir-steps` las rechaza: quítalas de su tanda.
+- **Cereal:** el plan y la lista de compra cuentan el cereal COCIDO; los pasos
+  dicen «pesa en seco la cantidad que indica la lista» y la fila de la comida
+  enseña «≈ N g en seco» (`gramosEnSeco`, packaging.js).
+
 ### 0.0 tricies quater El reparto de macros del plan con platos, 2026-12-16 (lee esto antes que 0.0 tricies ter)
 
-- **Estado:** sello `20261216a`, **1417 tests en verde**. Sin commit ni despliegue.
+- **Estado:** sello `20261216a`, **1417 tests en verde**. **Desplegado y empujado**
+  el 2026-12-16 (commit `8717d69`): 236/236 en producción, 7 cabeceras.
   El dueño: «Исправь сначала это а потом уже дальше работать будем» (el balance
   de macros que pidió que se le recordara). Detalle y cifras en ROADMAP.md, fila
   «Macros del plan con platos».

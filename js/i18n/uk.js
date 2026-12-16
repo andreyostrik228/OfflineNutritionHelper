@@ -591,6 +591,7 @@ registerI18nTable("uk", {
   "ui.planes_n_ingredientes": "інгредієнтів: {n}",
   "ui.planes_compra_de_n_dias": "покупки на {n} дн.",
   "ui.toma_acompanamiento": "доповнення",
+  "ui.en_seco": "≈ {g} у сухому вигляді",
   "ui.toma_de_postre": "на десерт",
   "ui.cambio_sin_despensa_titulo": "У коморі немає нічого підхожого",
   "ui.cambio_sin_despensa_cuerpo": "З того, що є вдома, інший варіант для «{toma}» не виходить. Підібрати страву, для якої треба щось купити?",

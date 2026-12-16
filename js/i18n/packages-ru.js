@@ -61,7 +61,6 @@ registerPackageTable("ru", {
 
   // ── Con aclaracion: el peso escurrido, los cortes, lo que rinde ──────
   "bola (peso escurrido)":          _ruFormas("шарик", "шарика", "шариков", "шарика", "(вес без жидкости)"),
-  "bolsa (cocida al vacío)":        _ruFormas("пакет", "пакета", "пакетов", "пакета", "(варёное, в вакууме)"),
   "bote (peso escurrido)":          _ruFormas("банка", "банки", "банок", "банки", "(вес без жидкости)"),
   "paquete (escurrido)":            _ruFormas("упаковка", "упаковки", "упаковок", "упаковки", "(без жидкости)"),
   "pack de 2 paquetes":             _ruFormas("упаковка", "упаковки", "упаковок", "упаковки", "из 2 пачек"),

@@ -149,7 +149,11 @@ var PACKAGING_MERCADONA = {
   "yogur griego ligero":          { type: "fixedPackage", packageG: 750, packageLabel: "pack de 6" },  // 6 ud. x 125 g | 1,934 EUR/kg
   "leche semidesnatada":          { type: "fixedPackage", packageG: 1000, packageLabel: "brick" },
   "claras de huevo":              { type: "fixedPackage", packageG: 1000, packageLabel: "botella" },  // Botella 1 L | 2,85 EUR/L
-  "patata cocida":                { type: "fixedPackage", packageG: 1000, packageLabel: "bolsa (cocida al vacío)" },
+  // El rol se llama "cocida" porque el plato la pesa cocida, pero lo que se
+  // compra es patata cruda (product-links.js: Patata, 69066). Hasta el
+  // 2026-12-16 la etiqueta decía "cocida al vacío", que no es lo que hay
+  // en la cesta ni lo que piden las recetas ("Cuece las patatas...").
+  "patata cocida":                { type: "fixedPackage", packageG: 1000, packageLabel: "bolsa" },
   "batata":                       { type: "fixedPackage", packageG: 424, packageLabel: "batata" },  // Pieza 424 g aprox.
   // común en Mercadona/Hacendado, no un dato exacto de SKU.
   "carne picada mixta":           { type: "fixedPackage", packageG: 1000, packageLabel: "bandeja" },  // Bandeja 1 kg | 8,00 EUR/kg
@@ -240,3 +244,30 @@ PACKAGING_CATALOGS.mercadona = {
     "cita la ficha real; ver la cabecera de este archivo.",
   packages:  PACKAGING_MERCADONA
 };
+
+// ── Gramos EN SECO de los cereales que el plan mide cocidos (2026-12-16) ──
+// Las recetas dicen «pesa en seco la cantidad que indica la lista», y la
+// lista da gramos COCIDOS: 180 g de arroz cocido son unos 65 g del paquete.
+// La tarjeta enseña los dos números para que nadie cueza 180 g de arroz
+// seco. Los factores son los mismos de los paquetes de arriba (1 kg de
+// arroz rinde 2,8 kg, 500 g de quinoa rinden 1,35 kg).
+var COOKED_DRY_YIELD = {
+  "Arroz blanco cocido": 2.8,
+  "Arroz integral cocido": 2.8,
+  "Pasta cocida": 2.3,
+  "Cuscús cocido": 2.8,
+  "Quinoa cocida": 2.7
+};
+
+/**
+ * Gramos de producto seco que dan `gramosCocidos` de un cereal cocido,
+ * redondeados a 5 g; null si el ingrediente no se mide cocido.
+ * @param {string} nombre
+ * @param {number} gramosCocidos
+ * @returns {number|null}
+ */
+function gramosEnSeco(nombre, gramosCocidos) {
+  if (!Object.prototype.hasOwnProperty.call(COOKED_DRY_YIELD, nombre)) return null;
+  if (!(gramosCocidos > 0)) return null;
+  return Math.max(5, Math.round(gramosCocidos / COOKED_DRY_YIELD[nombre] / 5) * 5);
+}

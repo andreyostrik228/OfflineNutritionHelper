@@ -75,17 +75,17 @@ var DISH_CUISINE_ESPANOLA = [
   "Huevos al plato con jamón y tomate",
   "Pollo a la plancha con arroz y brócoli",
   "Lentejas estofadas con muslos de pollo",
-  "Bacalao al pil-pil con patatas",
+  "Bacalao a la plancha con patatas y tomate",
   "Pechuga de pollo a la plancha con ensalada",
-  "Salmón a la plancha con espinacas y limón",
-  "Merluza a la plancha con arroz y limón",
+  "Salmón a la plancha con espinacas y brócoli",
+  "Merluza a la plancha con arroz y espinacas",
   "Sardinas al horno con ensalada",
   "Tortilla española con ensalada",
   "Huevos al plato con espinacas y tomate",
   "Tofu a la plancha con verduras y arroz",
   "Bocadillo integral de atún y tomate",
   "Bocadillo de pavo con queso y verduras",
-  "Merluza al ajillo con verduras",
+  "Merluza a la plancha con verduras y tomate",
   "Cerdo a la plancha con arroz y brócoli",
   "Jamón serrano con pan de centeno y verduras salteadas",
   "Jamón serrano con pan integral y champiñones",
@@ -105,7 +105,7 @@ var DISH_CUISINE_ESPANOLA = [
   "Garbanzos con espinacas",
   "Bacalao con tomate",
   "Merluza a la plancha con ensalada",
-  "Merluza en salsa verde con espinacas",
+  "Merluza al ajillo con espinacas",
   "Huevos a la flamenca",
   "Sopa de ajo castellana",
   "Ensaladilla de atún",
@@ -135,13 +135,12 @@ var DISH_CUISINE_INTERNACIONAL = [
   "Overnight oats con yogur y manzana",
   "Queso fresco con muesli y naranja",
   "Wrap de desayuno con huevo y pavo",
-  "Bagel integral con queso y salmón ahumado",
   "Crepes de avena con requesón y fruta",
   "Muesli con leche y fruta",
   "French toast proteico con yogur",
   "Smoothie bowl de skyr con frutos rojos",
-  "Pollo al curry con arroz basmati",
-  "Bowl de arroz con pollo teriyaki y edamame",
+  "Pollo con verduras al wok y arroz",
+  "Bowl de arroz con pollo y edamame",
   "Wrap de pollo con lechuga y tomate",
   "Burrito de pollo con arroz integral",
   "Poke bowl de pollo con arroz y aguacate",
@@ -151,7 +150,6 @@ var DISH_CUISINE_INTERNACIONAL = [
   "Poke bowl de salmón con arroz y aguacate",
   "Ensalada mediterránea con garbanzos",
   "Wrap de hummus con verduras",
-  "Pollo tikka masala con arroz integral",
   "Hamburguesa de pavo con ensalada",
   "Shakshuka ligera con tostadas",
   "Sandwich integral de pavo y queso",
@@ -159,11 +157,9 @@ var DISH_CUISINE_INTERNACIONAL = [
   "Hummus con zanahoria y pepino",
   "Wrap de desayuno con claras y aguacate",
   "Pan tostado con hummus y tomate",
-  "Porridge de avena con nueces y canela",
-  "Salmón teriyaki con arroz integral",
+  "Porridge de avena con nueces",
   "Poke bowl de tofu con arroz y aguacate",
   "Wrap de salmón con aguacate y espinacas",
-  "Garbanzos al curry con espinacas",
 ];
 
 /**
@@ -176,6 +172,7 @@ var DISH_CUISINE_INTERNACIONAL = [
  */
 function getDishCuisine(dishName) {
   if (!dishName) return "neutra";
+  if (typeof nombrePlatoVigente === "function") dishName = nombrePlatoVigente(dishName);
   if (DISH_CUISINE_ESPANOLA.indexOf(dishName) !== -1) return "espanola";
   if (DISH_CUISINE_INTERNACIONAL.indexOf(dishName) !== -1) return "internacional";
   return "neutra";

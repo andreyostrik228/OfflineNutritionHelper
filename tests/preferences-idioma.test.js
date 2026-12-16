@@ -32,7 +32,7 @@ function run(t) {
     var s = sandboxIdiomas();
     assert.strictEqual(s.matchesDislike("Pechuga de pollo", ["pollo"]), true, "control en español");
     assert.strictEqual(s.matchesDislike("Pechuga de pollo", ["курица"]), true, "'курица' tiene que tapar el pollo");
-    assert.strictEqual(s.matchesDislike("Pollo al curry con arroz basmati", ["курица"]), true);
+    assert.strictEqual(s.matchesDislike("Pollo con verduras al wok y arroz", ["курица"]), true);
   });
 
   t.test("'лук' tapa la cebolla, y 'яйца' tapa el huevo", function () {

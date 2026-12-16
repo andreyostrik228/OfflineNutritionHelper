@@ -588,6 +588,7 @@ registerI18nTable("es", {
   "ui.planes_n_ingredientes": "{n} ingredientes",
   "ui.planes_compra_de_n_dias": "compra de {n} días",
   "ui.toma_acompanamiento": "acompañamiento",
+  "ui.en_seco": "≈ {g} en seco",
   "ui.toma_de_postre": "de postre",
   "ui.cambio_sin_despensa_titulo": "En la despensa no hay con qué",
   "ui.cambio_sin_despensa_cuerpo": "Con lo que hay en casa no sale otra opción para «{toma}». ¿Buscamos un plato para el que haya que comprar algo?",

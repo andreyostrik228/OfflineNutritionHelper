@@ -24,7 +24,7 @@
  * se comporta exactamente igual que hoy.
  *
  * ── Estado: 333 de 334 (2026-08-31) ────────────────────────────────────
- * Completo salvo "Merluza al ajillo con verduras", que necesita ajo y ese
+ * Completo salvo "Merluza a la plancha con verduras y tomate", que necesita ajo y ese
  * rol sigue sin resolver (ver STATE.md, T2). getDishInstructions devuelve
  * null para ese plato y se renderiza sin pasos, igual que antes.
  *
@@ -190,7 +190,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["ninguno"],
   },
 
-  "Skyr con manzana y canela": {
+  "Skyr con manzana": {
     difficulty: 1,
     equipment: ["ninguno"],
   },
@@ -220,7 +220,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["ninguno"],
   },
 
-  "Yogur griego con plátano y cacao": {
+  "Yogur griego con plátano": {
     difficulty: 1,
     equipment: ["ninguno"],
   },
@@ -329,7 +329,7 @@ var DISH_INSTRUCTIONS = {
 
   "Carne picada con arroz y verduras": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Salmón con patatas al horno y brócoli": {
@@ -344,7 +344,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tofu salteado con arroz y verduras": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Merluza al vapor con verduras": {
@@ -369,10 +369,10 @@ var DISH_INSTRUCTIONS = {
 
   "Bowl de arroz con atún y aguacate": {
     difficulty: 1,
-    equipment: ["ninguno"],
+    equipment: ["olla"],
   },
 
-  "Pollo al limón con batata y brócoli": {
+  "Pollo con batata al horno y brócoli": {
     difficulty: 2,
     equipment: ["sarten", "horno"],
   },
@@ -407,7 +407,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["olla", "batidora"],
   },
 
-  "Salmón a la plancha con espinacas y limón": {
+  "Salmón a la plancha con espinacas y brócoli": {
     difficulty: 2,
     equipment: ["sarten"],
   },
@@ -427,9 +427,9 @@ var DISH_INSTRUCTIONS = {
     equipment: ["horno"],
   },
 
-  "Arroz con pollo y pimiento": {
+  "Arroz con pollo y maíz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   // ══ LOTE 3 (2026-08-26) ═══════════════════════════════════════════════
@@ -459,9 +459,9 @@ var DISH_INSTRUCTIONS = {
     equipment: ["sarten"],
   },
 
-  "Pollo al curry con arroz basmati": {
+  "Pollo con verduras al wok y arroz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lentejas estofadas con muslos de pollo": {
@@ -494,19 +494,19 @@ var DISH_INSTRUCTIONS = {
     equipment: ["sarten", "olla"],
   },
 
-  "Merluza al horno con arroz y limón": {
+  "Merluza al horno con arroz y espinacas": {
     difficulty: 2,
-    equipment: ["horno"],
+    equipment: ["horno", "olla"],
   },
 
-  "Bacalao al pil-pil con patatas": {
+  "Bacalao a la plancha con patatas y tomate": {
     difficulty: 3,
     equipment: ["sarten", "olla"],
   },
 
   "Ensalada de atún con quinoa y tomate": {
     difficulty: 1,
-    equipment: ["ninguno"],
+    equipment: ["olla"],
   },
 
   "Ensalada mediterránea con garbanzos": {
@@ -531,7 +531,7 @@ var DISH_INSTRUCTIONS = {
 
   "Bowl de arroz con caballa y verduras": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Muslos de pollo al horno con cuscús": {
@@ -539,9 +539,9 @@ var DISH_INSTRUCTIONS = {
     equipment: ["horno"],
   },
 
-  "Pollo tikka masala con arroz integral": {
+  "Pollo con verduras salteadas y arroz integral": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Salmón con patata y brócoli al vapor": {
@@ -549,9 +549,9 @@ var DISH_INSTRUCTIONS = {
     equipment: ["olla"],
   },
 
-  "Merluza a la plancha con arroz y limón": {
+  "Merluza a la plancha con arroz y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Revuelto de atún con claras y tostadas": {
@@ -591,7 +591,7 @@ var DISH_INSTRUCTIONS = {
     makeAhead: true,
   },
 
-  "Avena con huevo y canela": {
+  "Avena cremosa con huevo": {
     difficulty: 2,
     equipment: ["olla"],
   },
@@ -646,12 +646,12 @@ var DISH_INSTRUCTIONS = {
     equipment: ["ninguno"],
   },
 
-  "Bagel integral con queso y salmón ahumado": {
+  "Tostadas de pan de molde con queso fresco y salmón": {
     difficulty: 1,
-    equipment: ["tostadora"],
+    equipment: ["sarten", "tostadora"],
   },
 
-  "Bowl de skyr con cacao y nueces": {
+  "Bowl de skyr con plátano y nueces": {
     difficulty: 1,
     equipment: ["ninguno"],
   },
@@ -686,7 +686,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["ninguno"],
   },
 
-  "Yogur griego con semillas y fruta": {
+  "Yogur griego con naranja y almendras": {
     difficulty: 1,
     equipment: ["ninguno"],
   },
@@ -708,7 +708,7 @@ var DISH_INSTRUCTIONS = {
   // sin nutrición. Es el plato más español del catálogo y ya se puede
   // explicar entero.
 
-  "Bowl de arroz con pollo teriyaki y edamame": {
+  "Bowl de arroz con pollo y edamame": {
     difficulty: 2,
     equipment: ["sarten", "olla"],
   },
@@ -720,7 +720,7 @@ var DISH_INSTRUCTIONS = {
 
   "Ensalada de pollo con quinoa y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pechuga de pollo con cuscús y verduras": {
@@ -730,7 +730,7 @@ var DISH_INSTRUCTIONS = {
 
   "Burrito de pollo con arroz integral": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pavo salteado con batata y espinacas": {
@@ -750,7 +750,7 @@ var DISH_INSTRUCTIONS = {
 
   "Poke bowl de salmón con arroz y aguacate": {
     difficulty: 2,
-    equipment: ["ninguno"],
+    equipment: ["olla"],
   },
 
   "Garbanzos con pollo y espinacas": {
@@ -760,7 +760,7 @@ var DISH_INSTRUCTIONS = {
 
   "Arroz integral con atún y maíz": {
     difficulty: 1,
-    equipment: ["ninguno"],
+    equipment: ["olla"],
   },
 
   "Ensalada de pasta con pavo y queso": {
@@ -773,14 +773,14 @@ var DISH_INSTRUCTIONS = {
     equipment: ["horno"],
   },
 
-  "Pavo con quinoa y champiñones": {
+  "Pavo con quinoa y verduras salteadas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Ensalada templada de atún con quinoa": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bacalao con espinacas y patata": {
@@ -788,7 +788,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["sarten", "olla"],
   },
 
-  "Solomillo de cerdo con cuscús y verduras": {
+  "Lomo de cerdo con cuscús y verduras": {
     difficulty: 2,
     equipment: ["sarten"],
   },
@@ -800,7 +800,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tortilla española con ensalada": {
     difficulty: 3,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Tortilla de claras con pavo y queso": {
@@ -825,7 +825,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tofu a la plancha con verduras y arroz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Edamame con arroz y huevo al vapor": {
@@ -854,22 +854,22 @@ var DISH_INSTRUCTIONS = {
 
   "Solomillo de ternera con arroz y brócoli": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Cerdo a la plancha con arroz y brócoli": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Rape con quinoa y champiñones": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lubina con quinoa y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Conejo con arroz integral y brócoli": {
@@ -877,24 +877,24 @@ var DISH_INSTRUCTIONS = {
     equipment: ["olla"],
   },
 
-  "Pollo en salsa de yogur con cuscús": {
+  "Pollo con espinacas y cuscús": {
     difficulty: 2,
     equipment: ["sarten"],
   },
 
-  "Pollo a la naranja con arroz integral": {
+  "Pollo salteado con zanahoria y arroz integral": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
-  "Garbanzos al curry con espinacas": {
+  "Garbanzos con tomate y espinacas": {
     difficulty: 2,
     equipment: ["sarten"],
   },
 
   "Pavo con arroz y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Sardinas con cuscús y calabacín": {
@@ -914,20 +914,20 @@ var DISH_INSTRUCTIONS = {
 
   "Pollo salteado con verduras y arroz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con pasta y verduras salteadas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
-  "Salmón teriyaki con arroz integral": {
+  "Salmón a la plancha con verduras y arroz integral": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
-  "Batido de proteína con avena y plátano": {
+  "Batido de skyr con avena, plátano y cacahuete": {
     difficulty: 1,
     equipment: ["batidora"],
   },
@@ -939,15 +939,15 @@ var DISH_INSTRUCTIONS = {
 
   "Atún con arroz y maíz dulce": {
     difficulty: 1,
-    equipment: ["microondas"],
+    equipment: ["olla"],
   },
 
   "Ternera con patata y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
-  "Tortilla de claras con champiñones y tomate": {
+  "Tortilla de claras con verduras y tomate": {
     difficulty: 2,
     equipment: ["sarten"],
   },
@@ -979,7 +979,7 @@ var DISH_INSTRUCTIONS = {
 
   "Pavo con quinoa y pimientos": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bacalao con garbanzos y espinacas": {
@@ -989,7 +989,7 @@ var DISH_INSTRUCTIONS = {
 
   "Caballa con pasta y espinacas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lentejas con arroz integral y zanahoria": {
@@ -999,7 +999,7 @@ var DISH_INSTRUCTIONS = {
 
   "Muslo de pollo con quinoa y zanahoria": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Claras con espinacas y queso": {
@@ -1019,7 +1019,7 @@ var DISH_INSTRUCTIONS = {
 
   "Pollo con fideos y brócoli": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Huevos con pan integral y brócoli": {
@@ -1029,7 +1029,7 @@ var DISH_INSTRUCTIONS = {
 
   "Atún con pasta y champiñones": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Jamón serrano con cuscús y champiñones": {
@@ -1063,12 +1063,12 @@ var DISH_INSTRUCTIONS = {
 
   "Salmón con espinacas y pasta": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Salmón horneado con quinoa y espinacas": {
     difficulty: 2,
-    equipment: ["horno"],
+    equipment: ["horno", "olla"],
   },
 
   "Salmón con patatas y coliflor": {
@@ -1078,7 +1078,7 @@ var DISH_INSTRUCTIONS = {
 
   "Salmón con quinoa y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Salmón con quinoa y brócoli": {
@@ -1088,17 +1088,17 @@ var DISH_INSTRUCTIONS = {
 
   "Merluza con quinoa y tomate": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Merluza con patatas y pimientos": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Merluza con quinoa y champiñones": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Merluza con arroz y zanahoria": {
@@ -1108,7 +1108,7 @@ var DISH_INSTRUCTIONS = {
 
   "Bacalao con espinacas y arroz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bacalao con arroz y brócoli": {
@@ -1118,7 +1118,7 @@ var DISH_INSTRUCTIONS = {
 
   "Bacalao con patatas y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bacalao con quinoa y coliflor": {
@@ -1128,7 +1128,7 @@ var DISH_INSTRUCTIONS = {
 
   "Bacalao con arroz integral y verduras salteadas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lubina con pasta y brócoli": {
@@ -1158,17 +1158,17 @@ var DISH_INSTRUCTIONS = {
 
   "Rape con patatas y pimientos": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pasta con sardinas y tomate": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Sardinas con tomate y arroz": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Sardinas con arroz y coliflor": {
@@ -1178,7 +1178,7 @@ var DISH_INSTRUCTIONS = {
 
   "Sardinas con pasta y verduras salteadas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Sardinas con arroz integral y brócoli": {
@@ -1196,27 +1196,27 @@ var DISH_INSTRUCTIONS = {
 
   "Poke bowl de pollo con arroz y aguacate": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Quinoa con verduras asadas y pollo": {
     difficulty: 2,
-    equipment: ["horno"],
+    equipment: ["horno", "olla"],
   },
 
   "Ensalada de pollo con aguacate y quinoa": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pavo con pasta integral y tomate": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada al wok con arroz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Cerdo con cuscús y zanahoria": {
@@ -1226,52 +1226,52 @@ var DISH_INSTRUCTIONS = {
 
   "Pollo con pasta y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Muslo de pollo con pasta y champiñones": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con quinoa y coliflor": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con quinoa y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con arroz y brócoli": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Ternera con quinoa y zanahoria": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Ternera con arroz integral y champiñones": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Solomillo de ternera con quinoa y coliflor": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Solomillo de ternera con arroz integral y verduras salteadas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lomo de cerdo con arroz integral y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lomo de cerdo con cuscús y pimientos": {
@@ -1311,7 +1311,7 @@ var DISH_INSTRUCTIONS = {
 
   "Pavo al horno con quinoa y verduras": {
     difficulty: 2,
-    equipment: ["horno"],
+    equipment: ["horno", "olla"],
   },
 
   "Pollo con cuscús y coliflor": {
@@ -1321,7 +1321,7 @@ var DISH_INSTRUCTIONS = {
 
   "Muslo de pollo con arroz integral y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Muslo de pollo con cuscús y pimientos": {
@@ -1344,12 +1344,12 @@ var DISH_INSTRUCTIONS = {
 
   "Macarrones con atún y verduras": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bocadillo de pavo con queso y verduras": {
     difficulty: 1,
-    equipment: ["ninguno"],
+    equipment: ["sarten"],
   },
 
   "Atún con arroz y zanahoria": {
@@ -1359,12 +1359,12 @@ var DISH_INSTRUCTIONS = {
 
   "Caballa con quinoa y pimientos": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Gambas con quinoa y verduras salteadas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Gambas con quinoa y coliflor": {
@@ -1374,12 +1374,12 @@ var DISH_INSTRUCTIONS = {
 
   "Langostinos con quinoa y pimientos": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Garbanzos con arroz y calabacín": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Garbanzos con arroz integral y brócoli": {
@@ -1404,7 +1404,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tofu con patatas y pimientos": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con cuscús y brócoli": {
@@ -1414,10 +1414,10 @@ var DISH_INSTRUCTIONS = {
 
   "Carne picada con patatas y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
-  "Skyr con sardinas y tostadas": {
+  "Sardinas con tostadas y tomate": {
     difficulty: 1,
     equipment: ["tostadora"],
   },
@@ -1434,7 +1434,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tofu estofado con arroz y verduras": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Caballa con patata y brócoli": {
@@ -1454,12 +1454,12 @@ var DISH_INSTRUCTIONS = {
 
   "Gambas con patatas y calabacín": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Langostinos con patatas y champiñones": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Langostinos con arroz y zanahoria": {
@@ -1469,27 +1469,27 @@ var DISH_INSTRUCTIONS = {
 
   "Atún con arroz y pimientos": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Atún con arroz integral y espinacas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Garbanzos con pasta y verduras salteadas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lentejas con arroz y pimientos": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   // ── Tanda 2026-08-31 (f) (264 → 285 platos) ──────────────────────────
   // Últimas permutaciones de cena (proteína + grano + verdura). Mismos
-  // bloques. "Merluza al ajillo con verduras" se queda SIN instrucciones:
+  // bloques. "Merluza a la plancha con verduras y tomate" se queda SIN instrucciones:
   // necesita ajo y ese rol sigue sin resolver (T2).
 
   "Carne picada con cuscús y calabacín": {
@@ -1519,17 +1519,17 @@ var DISH_INSTRUCTIONS = {
 
   "Ternera con patatas y pimientos": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Ternera con arroz y espinacas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Solomillo de ternera con pasta y calabacín": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lomo de cerdo con arroz y zanahoria": {
@@ -1539,7 +1539,7 @@ var DISH_INSTRUCTIONS = {
 
   "Lomo de cerdo con pasta y champiñones": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Conejo con pasta y verduras salteadas": {
@@ -1554,17 +1554,17 @@ var DISH_INSTRUCTIONS = {
 
   "Jamón serrano con pasta y espinacas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Jamón serrano con quinoa y pimientos": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Lentejas con pasta y espinacas": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Alubias con pasta y brócoli": {
@@ -1574,22 +1574,22 @@ var DISH_INSTRUCTIONS = {
 
   "Alubias con quinoa y calabacín": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Tofu con pasta y zanahoria": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Tofu con quinoa y champiñones": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con quinoa y verduras salteadas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Carne picada con arroz y coliflor": {
@@ -1669,7 +1669,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["ninguno"],
   },
 
-  "Porridge de avena con nueces y canela": {
+  "Porridge de avena con nueces": {
     difficulty: 1,
     equipment: ["olla"],
   },
@@ -1696,7 +1696,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tostadas con salmón y queso fresco": {
     difficulty: 1,
-    equipment: ["tostadora"],
+    equipment: ["sarten", "tostadora"],
   },
 
   "Pan tostado con hummus y tomate": {
@@ -1726,7 +1726,7 @@ var DISH_INSTRUCTIONS = {
 
   // ── Tanda 2026-08-31 (h) (309 → 333 platos) ──────────────────────────
   // Snacks: casi todo lácteo + fruta/fruto seco, de montar. Cierra el
-  // catálogo salvo "Merluza al ajillo con verduras", que necesita ajo
+  // catálogo salvo "Merluza a la plancha con verduras y tomate", que necesita ajo
   // (rol sin resolver, T2). getDishInstructions devuelve null para ese y
   // el plato se renderiza sin pasos, exactamente como antes.
 
@@ -1775,7 +1775,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["ninguno"],
   },
 
-  "Tofu con pepino y salsa": {
+  "Tofu dorado con pepino": {
     difficulty: 1,
     equipment: ["sarten"],
   },
@@ -1862,12 +1862,12 @@ var DISH_INSTRUCTIONS = {
 
   "Pollo al ajillo con patatas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pollo al ajillo con arroz": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pisto con huevo": {
@@ -1895,7 +1895,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["sarten"],
   },
 
-  "Merluza en salsa verde con espinacas": {
+  "Merluza al ajillo con espinacas": {
     difficulty: 3,
     equipment: ["sarten"],
   },
@@ -2014,7 +2014,7 @@ var DISH_INSTRUCTIONS = {
   // ── La ultima que faltaba (2026-09-01) ───────────────────────────────
   // Estuvo sin pasos desde T3 porque el ajo no existia como rol; se
   // resolvio en T2 (USDA) y ya se puede escribir de verdad.
-  "Merluza al ajillo con verduras": {
+  "Merluza a la plancha con verduras y tomate": {
     difficulty: 2,
     equipment: ["sarten"],
   },
@@ -2077,7 +2077,7 @@ var DISH_INSTRUCTIONS = {
   // ── Recetas de la ampliacion, lote 1 (solo principales) (2026-09-07) ────────────────────────
   "Ternera con batata y tomate": {
     difficulty: 2,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Solomillo con cuscús y champiñones": {
@@ -2092,7 +2092,7 @@ var DISH_INSTRUCTIONS = {
 
   "Bacalao con batata y tomate": {
     difficulty: 2,
-    equipment: ["horno", "olla", "ninguno"],
+    equipment: ["horno", "olla"],
   },
 
   "Pavo a la plancha con patata y maíz": {
@@ -2122,7 +2122,7 @@ var DISH_INSTRUCTIONS = {
 
   "Gambas con cuscús y pepino": {
     difficulty: 1,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bacalao con quinoa y champiñones": {
@@ -2147,7 +2147,7 @@ var DISH_INSTRUCTIONS = {
 
   "Langostinos con quinoa y pepino": {
     difficulty: 1,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pollo a la plancha con patata y champiñones": {
@@ -2167,7 +2167,7 @@ var DISH_INSTRUCTIONS = {
 
   "Merluza con patata y tomate": {
     difficulty: 2,
-    equipment: ["horno", "olla", "ninguno"],
+    equipment: ["horno", "olla"],
   },
 
   "Garbanzos con claras y brócoli": {
@@ -2177,7 +2177,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tofu con claras y tomate": {
     difficulty: 1,
-    equipment: ["sarten", "ninguno"],
+    equipment: ["sarten"],
   },
 
   "Lentejas con claras y cebolla": {
@@ -2187,7 +2187,7 @@ var DISH_INSTRUCTIONS = {
 
   "Ternera con quinoa y pepino": {
     difficulty: 2,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Solomillo con patata y espinacas": {
@@ -2202,7 +2202,7 @@ var DISH_INSTRUCTIONS = {
 
   "Merluza con quinoa y pepino": {
     difficulty: 2,
-    equipment: ["horno", "olla", "ninguno"],
+    equipment: ["horno", "olla"],
   },
 
   "Alubias con claras y brócoli": {
@@ -2302,22 +2302,22 @@ var DISH_INSTRUCTIONS = {
 
   "Gambas con quinoa y pepino": {
     difficulty: 1,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pavo a la plancha con batata y tomate": {
     difficulty: 2,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Garbanzos con claras y pepino": {
     difficulty: 1,
-    equipment: ["sarten", "ninguno"],
+    equipment: ["sarten"],
   },
 
   "Alubias con claras y tomate": {
     difficulty: 1,
-    equipment: ["sarten", "ninguno"],
+    equipment: ["sarten"],
   },
 
   "Pollo a la plancha con cuscús y champiñones": {
@@ -2337,7 +2337,7 @@ var DISH_INSTRUCTIONS = {
 
   "Alubias con claras y pepino": {
     difficulty: 1,
-    equipment: ["sarten", "ninguno"],
+    equipment: ["sarten"],
   },
 
   "Langostinos con batata y champiñones": {
@@ -2352,7 +2352,7 @@ var DISH_INSTRUCTIONS = {
 
   "Gambas con batata y tomate": {
     difficulty: 1,
-    equipment: ["sarten", "olla", "ninguno"],
+    equipment: ["sarten", "olla"],
   },
 
   "Bacalao con quinoa y brócoli": {
@@ -2367,7 +2367,7 @@ var DISH_INSTRUCTIONS = {
 
   "Garbanzos con claras y tomate": {
     difficulty: 1,
-    equipment: ["sarten", "ninguno"],
+    equipment: ["sarten"],
   },
 
   "Alubias con claras y calabacín": {
@@ -2388,7 +2388,7 @@ var DISH_INSTRUCTIONS = {
 
   "Fideuá de gambas": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pollo al chilindrón": {
@@ -2401,9 +2401,9 @@ var DISH_INSTRUCTIONS = {
     equipment: ["sarten"],
   },
 
-  "Pimientos rellenos de ternera": {
+  "Pimientos rellenos de carne y arroz": {
     difficulty: 2,
-    equipment: ["horno", "sarten"],
+    equipment: ["horno", "sarten", "olla"],
   },
 
   "Revuelto de champiñones y gambas": {
@@ -2423,7 +2423,7 @@ var DISH_INSTRUCTIONS = {
 
   "Ensalada de atún y pimiento asado": {
     difficulty: 1,
-    equipment: ["olla", "ninguno"],
+    equipment: ["olla", "sarten"],
   },
 
   "Revuelto de calabacín con jamón": {
@@ -2433,7 +2433,7 @@ var DISH_INSTRUCTIONS = {
 
   "Arroz a la cubana": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Patatas a lo pobre": {
@@ -2508,7 +2508,7 @@ var DISH_INSTRUCTIONS = {
 
   "Tortitas de garbanzos, patata y zanahoria": {
     difficulty: 2,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Ensalada de arroz y lentejas con huevo": {
@@ -2548,7 +2548,7 @@ var DISH_INSTRUCTIONS = {
 
   "Arroz a la mexicana con huevo": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Frittata de calabacín y espinacas": {
@@ -2558,7 +2558,7 @@ var DISH_INSTRUCTIONS = {
 
   "Ensalada de pollo y pasta con maíz": {
     difficulty: 1,
-    equipment: ["sarten"],
+    equipment: ["sarten", "olla"],
   },
 
   "Pechuga de pavo al horno con verduras": {
@@ -2571,7 +2571,7 @@ var DISH_INSTRUCTIONS = {
     equipment: ["horno"],
   },
 
-  "Garbanzos con pollo y tomate al curry": {
+  "Garbanzos con pollo, tomate y espinacas": {
     difficulty: 2,
     equipment: ["sarten"],
   },
@@ -2587,5 +2587,7 @@ var DISH_INSTRUCTIONS = {
  */
 function getDishInstructions(dishName) {
   if (!dishName) return null;
+  // Plan guardado con un nombre antiguo (DISH_NAME_RENAMES, dishes.js).
+  if (typeof nombrePlatoVigente === "function") dishName = nombrePlatoVigente(dishName);
   return DISH_INSTRUCTIONS[dishName] || null;
 }

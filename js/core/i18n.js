@@ -419,6 +419,9 @@ function _tramoConDe(tramo, palabras) {
  */
 function tDish(nombre, lang) {
   if (typeof nombre !== "string" || !nombre) return nombre;
+  // Un plan guardado puede traer el nombre antiguo de un plato renombrado
+  // (DISH_NAME_RENAMES, dishes.js): se enseña el nombre de ahora.
+  if (typeof nombrePlatoVigente === "function") nombre = nombrePlatoVigente(nombre);
   var idioma = (typeof lang === "string") ? sanitizeLang(lang) : getLang();
   if (idioma === DEFAULT_LANG) return nombre;
 

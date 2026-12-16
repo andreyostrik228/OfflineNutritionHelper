@@ -60,7 +60,9 @@ function run(t) {
     s.registerStepTable = function (lang, tabla) { capturado[lang] = tabla; };
     require("vm").runInContext(fs.readFileSync(projPath("js/i18n/steps-en.js"), "utf8"), s);
     var entradas = Object.keys(capturado.en || {}).length;
-    assert.ok(entradas >= 1825, "hay " + entradas + " entradas, se esperan al menos 1825");
+    // 2026-12-16: la revisión de pasos unificó frases repetidas y quitó 597 que ya
+    // no salían en ningún plato; el suelo baja de 1825 a 1700 (hay 1716 distintas).
+    assert.ok(entradas >= 1700, "hay " + entradas + " entradas, se esperan al menos 1700");
   });
 }
 

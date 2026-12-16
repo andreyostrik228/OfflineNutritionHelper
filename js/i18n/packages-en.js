@@ -52,7 +52,6 @@ registerPackageTable("en", {
 
   // ── Con aclaracion: el peso escurrido, los cortes, lo que rinde ──────
   "bola (peso escurrido)":          ["ball (drained weight)", "balls (drained weight)"],
-  "bolsa (cocida al vacío)":        ["bag (vacuum-cooked)", "bags (vacuum-cooked)"],
   "bote (peso escurrido)":          ["tin (drained weight)", "tins (drained weight)"],
   "paquete (escurrido)":            ["pack (drained)", "packs (drained)"],
   "pack de 2 paquetes":             ["pack of 2 packets", "packs of 2 packets"],

@@ -25,6 +25,56 @@
  * ─────────────────────────────────────────────────────────────────────────
  */
 
+/**
+ * Platos que cambiaron de nombre (2026-12-16). Sus pasos de receta
+ * nombraban cosas que la lista de la compra no trae (curry, limón,
+ * teriyaki, cacao, salmón ahumado...) y el nombre prometía lo mismo: se
+ * renombraron a lo que el plato lleva de verdad.
+ *
+ * Un plan guardado antes de eso conserva el nombre viejo en `dishName`.
+ * nombrePlatoVigente() lo traduce al nuevo, y lo usan las lecturas por
+ * nombre (receta, equipo, cocina, traducción del nombre), así un plan
+ * viejo sigue enseñando su receta.
+ */
+var DISH_NAME_RENAMES = {
+  "Avena con huevo y canela": "Avena cremosa con huevo",
+  "Batido de proteína con avena y plátano": "Batido de skyr con avena, plátano y cacahuete",
+  "Bagel integral con queso y salmón ahumado": "Tostadas de pan de molde con queso fresco y salmón",
+  "Bowl de skyr con cacao y nueces": "Bowl de skyr con plátano y nueces",
+  "Pollo al curry con arroz basmati": "Pollo con verduras al wok y arroz",
+  "Bowl de arroz con pollo teriyaki y edamame": "Bowl de arroz con pollo y edamame",
+  "Merluza al horno con arroz y limón": "Merluza al horno con arroz y espinacas",
+  "Bacalao al pil-pil con patatas": "Bacalao a la plancha con patatas y tomate",
+  "Pollo al limón con batata y brócoli": "Pollo con batata al horno y brócoli",
+  "Pollo tikka masala con arroz integral": "Pollo con verduras salteadas y arroz integral",
+  "Pavo con quinoa y champiñones": "Pavo con quinoa y verduras salteadas",
+  "Salmón a la plancha con espinacas y limón": "Salmón a la plancha con espinacas y brócoli",
+  "Merluza a la plancha con arroz y limón": "Merluza a la plancha con arroz y espinacas",
+  "Solomillo de cerdo con cuscús y verduras": "Lomo de cerdo con cuscús y verduras",
+  "Skyr con sardinas y tostadas": "Sardinas con tostadas y tomate",
+  "Skyr con manzana y canela": "Skyr con manzana",
+  "Yogur griego con semillas y fruta": "Yogur griego con naranja y almendras",
+  "Tortilla de claras con champiñones y tomate": "Tortilla de claras con verduras y tomate",
+  "Porridge de avena con nueces y canela": "Porridge de avena con nueces",
+  "Pollo a la naranja con arroz integral": "Pollo salteado con zanahoria y arroz integral",
+  "Pollo en salsa de yogur con cuscús": "Pollo con espinacas y cuscús",
+  "Salmón teriyaki con arroz integral": "Salmón a la plancha con verduras y arroz integral",
+  "Arroz con pollo y pimiento": "Arroz con pollo y maíz",
+  "Merluza al ajillo con verduras": "Merluza a la plancha con verduras y tomate",
+  "Garbanzos al curry con espinacas": "Garbanzos con tomate y espinacas",
+  "Yogur griego con plátano y cacao": "Yogur griego con plátano",
+  "Tofu con pepino y salsa": "Tofu dorado con pepino",
+  "Merluza en salsa verde con espinacas": "Merluza al ajillo con espinacas",
+  "Pimientos rellenos de ternera": "Pimientos rellenos de carne y arroz",
+  "Garbanzos con pollo y tomate al curry": "Garbanzos con pollo, tomate y espinacas"
+};
+
+/** Nombre actual de un plato a partir de un nombre quizá antiguo. */
+function nombrePlatoVigente(nombre) {
+  if (typeof nombre !== "string") return nombre;
+  return Object.prototype.hasOwnProperty.call(DISH_NAME_RENAMES, nombre) ? DISH_NAME_RENAMES[nombre] : nombre;
+}
+
 var DISH_DB = [
 
   // ══════════════════════════════════════════════════════
@@ -40,7 +90,7 @@ var DISH_DB = [
     items:[{name:"Avena",g:80},{name:"Mantequilla de cacahuete",g:25},{name:"Leche semidesnatada",g:200},{name:"Plátano",g:80}] },
   { name:"Overnight oats con yogur y manzana",           category:"desayuno", kcal:407, protein:18.4, carbs:65.6, fat:8.1, cost:0.64, prep:3,  mainProt:"avena",    taste:"sweet",
     items:[{name:"Avena",g:70},{name:"Yogur griego ligero",g:150},{name:"Manzana",g:100}] },
-  { name:"Avena con huevo y canela",                     category:"desayuno", kcal:451, protein:25.2, carbs:48.2, fat:17.4, cost:0.63, prep:8,  mainProt:"huevo",    taste:"sweet",
+  { name:"Avena cremosa con huevo",                     category:"desayuno", kcal:451, protein:25.2, carbs:48.2, fat:17.4, cost:0.63, prep:8,  mainProt:"huevo",    taste:"sweet",
     items:[{name:"Avena",g:60},{name:"Huevos enteros",g:100},{name:"Leche semidesnatada",g:150}] },
 
   // — Tostadas —
@@ -82,13 +132,13 @@ var DISH_DB = [
     items:[{name:"Queso fresco batido 0%",g:200},{name:"Granola",g:40},{name:"Naranja",g:120}] },
 
   // — Proteínas & especiales —
-  { name:"Batido de proteína con avena y plátano",       category:"desayuno", kcal:488, protein:32.6, carbs:65.7, fat:11.4, cost:0.95, prep:3,  mainProt:"yogur",    taste:"sweet",
+  { name:"Batido de skyr con avena, plátano y cacahuete",       category:"desayuno", kcal:488, protein:32.6, carbs:65.7, fat:11.4, cost:0.95, prep:3,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Skyr natural",g:200},{name:"Avena",g:50},{name:"Plátano",g:100},{name:"Mantequilla de cacahuete",g:15}] },
   { name:"Wrap de desayuno con huevo y pavo",            category:"desayuno", kcal:398, protein:26.5, carbs:40.8, fat:15.6, cost:1.18, prep:12, mainProt:"huevo",    taste:"savory",
     items:[{name:"Tortillas de trigo",g:70},{name:"Huevos enteros",g:100},{name:"Pavo loncheado",g:60},{name:"Tomate",g:50}] },
-  { name:"Bagel integral con queso y salmón ahumado",    category:"desayuno", kcal:417, protein:28.9, carbs:39.3, fat:14.4, cost:3.91, prep:5,  mainProt:"salmon",   taste:"savory",
+  { name:"Tostadas de pan de molde con queso fresco y salmón",    category:"desayuno", kcal:417, protein:28.9, carbs:39.3, fat:14.4, cost:3.91, prep:5,  mainProt:"salmon",   taste:"savory",
     items:[{name:"Pan de molde integral",g:90},{name:"Salmón",g:80},{name:"Queso fresco batido 0%",g:60}] },
-  { name:"Bowl de skyr con cacao y nueces",              category:"desayuno", kcal:305, protein:25.5, carbs:27.4, fat:11, cost:0.99, prep:3,  mainProt:"yogur",    taste:"sweet",
+  { name:"Bowl de skyr con plátano y nueces",              category:"desayuno", kcal:305, protein:25.5, carbs:27.4, fat:11, cost:0.99, prep:3,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Skyr natural",g:200},{name:"Nueces",g:20},{name:"Plátano",g:80}] },
   { name:"Pan integral con atún y tomate",               category:"desayuno", kcal:309, protein:30.2, carbs:37.1, fat:2.7, cost:1.67, prep:5,  mainProt:"atun",     taste:"savory",
     items:[{name:"Pan integral",g:80},{name:"Atún al natural",g:100},{name:"Tomate",g:80}] },
@@ -112,9 +162,9 @@ var DISH_DB = [
   // — Pollo —
   { name:"Pollo a la plancha con arroz y brócoli",       category:"comida", kcal:553, protein:54.1, carbs:72.9, fat:4.8, cost:2.14, prep:20, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Arroz blanco cocido",g:220},{name:"Brócoli",g:150}] },
-  { name:"Pollo al curry con arroz basmati",             category:"comida", kcal:567, protein:52.8, carbs:76.1, fat:4.4, cost:1.95, prep:25, mainProt:"pollo",    taste:"savory",
+  { name:"Pollo con verduras al wok y arroz",             category:"comida", kcal:567, protein:52.8, carbs:76.1, fat:4.4, cost:1.95, prep:25, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Arroz blanco cocido",g:220},{name:"Verduras congeladas salteado",g:100}] },
-  { name:"Bowl de arroz con pollo teriyaki y edamame",   category:"comida", kcal:599, protein:59.4, carbs:70.1, fat:8.4, cost:1.97, prep:20, mainProt:"pollo",    taste:"savory",
+  { name:"Bowl de arroz con pollo y edamame",   category:"comida", kcal:599, protein:59.4, carbs:70.1, fat:8.4, cost:1.97, prep:20, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Arroz blanco cocido",g:220},{name:"Edamame",g:80}] },
   { name:"Wrap de pollo con lechuga y tomate",           category:"comida", kcal:447, protein:47.2, carbs:43.6, fat:8.1, cost:1.96, prep:15, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:180},{name:"Tortillas de trigo",g:80},{name:"Tomate",g:60},{name:"Lechuga",g:40}] },
@@ -164,9 +214,9 @@ var DISH_DB = [
     items:[{name:"Salmón",g:200},{name:"Cuscús cocido",g:200},{name:"Verduras congeladas salteado",g:120}] },
   { name:"Poke bowl de salmón con arroz y aguacate",     category:"comida", kcal:739, protein:43.7, carbs:63.6, fat:33.6, cost:8.58, prep:15, mainProt:"salmon",   taste:"savory",
     items:[{name:"Salmón",g:180},{name:"Arroz blanco cocido",g:200},{name:"Aguacate",g:60},{name:"Pepino",g:60}] },
-  { name:"Merluza al horno con arroz y limón",           category:"comida", kcal:472, protein:45.4, carbs:62.5, fat:1.4, cost:2.78, prep:25, mainProt:"merluza",  taste:"savory",
+  { name:"Merluza al horno con arroz y espinacas",           category:"comida", kcal:472, protein:45.4, carbs:62.5, fat:1.4, cost:2.78, prep:25, mainProt:"merluza",  taste:"savory",
     items:[{name:"Merluza",g:220},{name:"Arroz blanco cocido",g:220},{name:"Espinacas",g:60}] },
-  { name:"Bacalao al pil-pil con patatas",               category:"comida", kcal:381, protein:43.4, carbs:45.5, fat:1.9, cost:4.89, prep:30, mainProt:"merluza",  taste:"savory",
+  { name:"Bacalao a la plancha con patatas y tomate",               category:"comida", kcal:381, protein:43.4, carbs:45.5, fat:1.9, cost:4.89, prep:30, mainProt:"merluza",  taste:"savory",
     items:[{name:"Bacalao",g:220},{name:"Patata cocida",g:220},{name:"Tomate",g:60}] },
   { name:"Pasta con atún y tomate",                      category:"comida", kcal:541, protein:47.8, carbs:75, fat:4.3, cost:2.18, prep:15, mainProt:"atun",     taste:"savory",
     items:[{name:"Atún al natural",g:160},{name:"Pasta cocida",g:230},{name:"Tomate",g:100}] },
@@ -212,11 +262,11 @@ var DISH_DB = [
   // — Pollo —
   { name:"Pechuga de pollo a la plancha con ensalada",   category:"cena", kcal:260, protein:47.2, carbs:6.4, fat:4.3, cost:2.03, prep:15, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Tomate",g:80},{name:"Pepino",g:80},{name:"Espinacas",g:60}] },
-  { name:"Pollo al limón con batata y brócoli",          category:"cena", kcal:415, protein:50.5, carbs:45.8, fat:4.2, cost:2.44, prep:25, mainProt:"pollo",    taste:"savory",
+  { name:"Pollo con batata al horno y brócoli",          category:"cena", kcal:415, protein:50.5, carbs:45.8, fat:4.2, cost:2.44, prep:25, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Batata",g:180},{name:"Brócoli",g:130}] },
   { name:"Muslos de pollo al horno con cuscús",          category:"cena", kcal:678, protein:42.7, carbs:48.9, fat:33.9, cost:1.88, prep:35, mainProt:"pollo",    taste:"savory",
     items:[{name:"Muslo de pollo deshuesado",g:200},{name:"Cuscús cocido",g:180},{name:"Brócoli",g:100}] },
-  { name:"Pollo tikka masala con arroz integral",        category:"cena", kcal:514, protein:51.8, carbs:62.7, fat:5.7, cost:1.92, prep:25, mainProt:"pollo",    taste:"savory",
+  { name:"Pollo con verduras salteadas y arroz integral",        category:"cena", kcal:514, protein:51.8, carbs:62.7, fat:5.7, cost:1.92, prep:25, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Arroz integral cocido",g:200},{name:"Verduras congeladas salteado",g:80}] },
   { name:"Pechuga de pollo empapelada con verduras",     category:"cena", kcal:325, protein:48.8, carbs:22.1, fat:4,  cost:2.1,  prep:25, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Verduras congeladas salteado",g:150},{name:"Tomate",g:60}] },
@@ -226,17 +276,17 @@ var DISH_DB = [
     items:[{name:"Pechuga de pavo",g:180},{name:"Pasta cocida",g:180},{name:"Espinacas",g:80}] },
   { name:"Hamburguesa de pavo con ensalada",             category:"cena", kcal:399, protein:56.1, carbs:28, fat:5.4, cost:2.27, prep:15, mainProt:"pavo",     taste:"savory",
     items:[{name:"Pechuga de pavo",g:200},{name:"Pan integral",g:60},{name:"Tomate",g:80},{name:"Espinacas",g:40}] },
-  { name:"Pavo con quinoa y champiñones",                category:"cena", kcal:484, protein:53.6, carbs:51.4, fat:7.2, cost:2.19, prep:20, mainProt:"pavo",     taste:"savory",
+  { name:"Pavo con quinoa y verduras salteadas",                category:"cena", kcal:484, protein:53.6, carbs:51.4, fat:7.2, cost:2.19, prep:20, mainProt:"pavo",     taste:"savory",
     items:[{name:"Pechuga de pavo",g:180},{name:"Quinoa cocida",g:180},{name:"Verduras congeladas salteado",g:100}] },
 
   // — Pescado —
-  { name:"Salmón a la plancha con espinacas y limón",    category:"cena", kcal:492, protein:48.7, carbs:8,  fat:28.1, cost:9.69, prep:15, mainProt:"salmon",   taste:"savory",
+  { name:"Salmón a la plancha con espinacas y brócoli",    category:"cena", kcal:492, protein:48.7, carbs:8,  fat:28.1, cost:9.69, prep:15, mainProt:"salmon",   taste:"savory",
     items:[{name:"Salmón",g:200},{name:"Espinacas",g:150},{name:"Brócoli",g:100}] },
   { name:"Salmón con patata y brócoli al vapor",         category:"cena", kcal:612, protein:47.3, carbs:44, fat:27.4, cost:9.7,  prep:25, mainProt:"salmon",   taste:"savory",
     items:[{name:"Salmón",g:200},{name:"Patata cocida",g:180},{name:"Brócoli",g:120}] },
   { name:"Merluza al vapor con verduras",                category:"cena", kcal:361, protein:45.1, carbs:39.7, fat:0.8, cost:3.22, prep:20, mainProt:"merluza",  taste:"savory",
     items:[{name:"Merluza",g:230},{name:"Verduras congeladas salteado",g:150},{name:"Patata cocida",g:100}] },
-  { name:"Merluza a la plancha con arroz y limón",       category:"cena", kcal:428, protein:46, carbs:51.2, fat:1.3, cost:2.88, prep:20, mainProt:"merluza",  taste:"savory",
+  { name:"Merluza a la plancha con arroz y espinacas",       category:"cena", kcal:428, protein:46, carbs:51.2, fat:1.3, cost:2.88, prep:20, mainProt:"merluza",  taste:"savory",
     items:[{name:"Merluza",g:230},{name:"Arroz blanco cocido",g:180},{name:"Espinacas",g:60}] },
   { name:"Sardinas al horno con ensalada",               category:"cena", kcal:709, protein:39.9, carbs:23.6, fat:49.6, cost:2.85, prep:15, mainProt:"salmon",   taste:"savory",
     items:[{name:"Sardinas en lata",g:180},{name:"Tomate",g:100},{name:"Pepino",g:80},{name:"Pan integral",g:40}] },
@@ -252,7 +302,7 @@ var DISH_DB = [
   // — Ternera & cerdo —
   { name:"Filete de ternera con ensalada y brócoli",     category:"cena", kcal:310, protein:50.9, carbs:13, fat:7.8, cost:4.1,  prep:15, mainProt:"ternera",  taste:"savory",
     items:[{name:"Ternera magra",g:200},{name:"Brócoli",g:150},{name:"Tomate",g:80}] },
-  { name:"Solomillo de cerdo con cuscús y verduras",     category:"cena", kcal:571, protein:45.7, carbs:54.9, fat:18.2, cost:1.76, prep:20, mainProt:"cerdo",    taste:"savory",
+  { name:"Lomo de cerdo con cuscús y verduras",     category:"cena", kcal:571, protein:45.7, carbs:54.9, fat:18.2, cost:1.76, prep:20, mainProt:"cerdo",    taste:"savory",
     items:[{name:"Lomo de cerdo",g:200},{name:"Cuscús cocido",g:180},{name:"Verduras congeladas salteado",g:100}] },
   { name:"Carne picada con brócoli y arroz",             category:"cena", kcal:565, protein:49.7, carbs:65, fat:10.5, cost:2.53, prep:20, mainProt:"ternera",  taste:"savory",
     items:[{name:"Carne picada 5% grasa",g:190},{name:"Arroz blanco cocido",g:200},{name:"Brócoli",g:130}] },
@@ -290,7 +340,7 @@ var DISH_DB = [
     items:[{name:"Pan de molde integral",g:90},{name:"Pavo loncheado",g:100},{name:"Queso light",g:40},{name:"Tomate",g:60}] },
   { name:"Ensalada caprese con jamón",                   category:"cena", kcal:313, protein:36.1, carbs:6.1, fat:15.5, cost:1.96, prep:5,  mainProt:"queso",    taste:"savory",
     items:[{name:"Mozzarella light",g:120},{name:"Jamón cocido extra",g:80},{name:"Tomate",g:150}] },
-  { name:"Skyr con sardinas y tostadas",                 category:"cena", kcal:605, protein:32.9, carbs:32.7, fat:36.4, cost:2.16, prep:5,  mainProt:"salmon",   taste:"savory",
+  { name:"Sardinas con tostadas y tomate",                 category:"cena", kcal:605, protein:32.9, carbs:32.7, fat:36.4, cost:2.16, prep:5,  mainProt:"salmon",   taste:"savory",
     items:[{name:"Sardinas en lata",g:130},{name:"Pan integral",g:70},{name:"Tomate",g:80}] },
 
   // ══════════════════════════════════════════════════════
@@ -308,7 +358,7 @@ var DISH_DB = [
     items:[{name:"Queso fresco batido 0%",g:150},{name:"Mermelada light",g:20},{name:"Tortitas de arroz",g:30}] },
   { name:"Batido proteico de yogur con plátano",         category:"snack", kcal:209, protein:12.7, carbs:32.2, fat:4.3, cost:0.62, prep:3,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Yogur griego ligero",g:200},{name:"Plátano",g:100}] },
-  { name:"Skyr con manzana y canela",                    category:"snack", kcal:158, protein:18.9, carbs:17.7, fat:1.2, cost:0.74, prep:2,  mainProt:"yogur",    taste:"sweet",
+  { name:"Skyr con manzana",                    category:"snack", kcal:158, protein:18.9, carbs:17.7, fat:1.2, cost:0.74, prep:2,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Skyr natural",g:180},{name:"Manzana",g:100}] },
 
   // — Frutos secos & barras —
@@ -348,7 +398,7 @@ var DISH_DB = [
     items:[{name:"Requesón",g:150},{name:"Cacahuetes",g:15},{name:"Miel",g:10}] },
   { name:"Batido de skyr con fruta y avena",             category:"snack", kcal:253, protein:21.9, carbs:38.3, fat:2.3, cost:0.72, prep:3,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Skyr natural",g:180},{name:"Plátano",g:80},{name:"Avena",g:20}] },
-  { name:"Yogur griego con semillas y fruta",            category:"snack", kcal:228, protein:14.7, carbs:17.7, fat:10.2, cost:0.75, prep:2,  mainProt:"yogur",    taste:"sweet",
+  { name:"Yogur griego con naranja y almendras",            category:"snack", kcal:228, protein:14.7, carbs:17.7, fat:10.2, cost:0.75, prep:2,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Yogur griego ligero",g:200},{name:"Naranja",g:100},{name:"Almendras",g:10}] },
   { name:"Pan de molde con queso fresco y pavo",         category:"snack", kcal:212, protein:18, carbs:31, fat:2.9, cost:0.67, prep:2,  mainProt:"pavo",     taste:"savory",
     items:[{name:"Pan de molde integral",g:60},{name:"Queso fresco batido 0%",g:80},{name:"Pavo loncheado",g:50}] },
@@ -356,7 +406,7 @@ var DISH_DB = [
   // ══════════════════════════════════════════════════════
   //  DESAYUNOS ADICIONALES
   // ══════════════════════════════════════════════════════
-  { name:"Tortilla de claras con champiñones y tomate",  category:"desayuno", kcal:167, protein:25, carbs:13.5, fat:0.5, cost:0.94, prep:12, mainProt:"huevo",    taste:"savory",
+  { name:"Tortilla de claras con verduras y tomate",  category:"desayuno", kcal:167, protein:25, carbs:13.5, fat:0.5, cost:0.94, prep:12, mainProt:"huevo",    taste:"savory",
     items:[{name:"Claras de huevo",g:200},{name:"Verduras congeladas salteado",g:80},{name:"Tomate",g:80}] },
   { name:"Pan integral con atún y queso fresco",         category:"desayuno", kcal:311, protein:31.8, carbs:37.7, fat:2.6, cost:1.45, prep:5,  mainProt:"atun",     taste:"savory",
     items:[{name:"Pan integral",g:80},{name:"Atún al natural",g:80},{name:"Queso fresco batido 0%",g:80}] },
@@ -380,7 +430,7 @@ var DISH_DB = [
     items:[{name:"Pan integral",g:80},{name:"Hummus",g:60},{name:"Tomate",g:80}] },
   { name:"Revuelto de huevos con jamón y pan",           category:"desayuno", kcal:465, protein:36, carbs:26.5, fat:23.3, cost:1.36, prep:10, mainProt:"huevo",    taste:"savory",
     items:[{name:"Huevos enteros",g:160},{name:"Jamón cocido extra",g:60},{name:"Pan de molde integral",g:60}] },
-  { name:"Porridge de avena con nueces y canela",        category:"desayuno", kcal:517, protein:21.2, carbs:65.6, fat:18.4, cost:0.55, prep:5,  mainProt:"avena",    taste:"sweet",
+  { name:"Porridge de avena con nueces",        category:"desayuno", kcal:517, protein:21.2, carbs:65.6, fat:18.4, cost:0.55, prep:5,  mainProt:"avena",    taste:"sweet",
     items:[{name:"Avena",g:80},{name:"Nueces",g:20},{name:"Leche semidesnatada",g:200}] },
   { name:"Claras con espinacas y queso",                 category:"desayuno", kcal:203, protein:32.8, carbs:2.2, fat:5.8, cost:1.07, prep:10, mainProt:"huevo",    taste:"savory",
     items:[{name:"Claras de huevo",g:200},{name:"Espinacas",g:80},{name:"Queso light",g:30}] },
@@ -388,9 +438,9 @@ var DISH_DB = [
   // ══════════════════════════════════════════════════════
   //  COMIDAS ADICIONALES
   // ══════════════════════════════════════════════════════
-  { name:"Pollo a la naranja con arroz integral",        category:"comida", kcal:492, protein:50.5, carbs:58.4, fat:5.7, cost:1.81, prep:25, mainProt:"pollo",    taste:"savory",
+  { name:"Pollo salteado con zanahoria y arroz integral",        category:"comida", kcal:492, protein:50.5, carbs:58.4, fat:5.7, cost:1.81, prep:25, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Arroz integral cocido",g:200},{name:"Zanahoria",g:80}] },
-  { name:"Pollo en salsa de yogur con cuscús",           category:"comida", kcal:457, protein:53.6, carbs:47.9, fat:4.3, cost:1.89, prep:20, mainProt:"pollo",    taste:"savory",
+  { name:"Pollo con espinacas y cuscús",           category:"comida", kcal:457, protein:53.6, carbs:47.9, fat:4.3, cost:1.89, prep:20, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:200},{name:"Cuscús cocido",g:200},{name:"Espinacas",g:60}] },
   { name:"Pollo con fideos y brócoli",                   category:"comida", kcal:755, protein:44.7, carbs:70.2, fat:32.2, cost:1.77, prep:20, mainProt:"pollo",    taste:"savory",
     items:[{name:"Muslo de pollo deshuesado",g:180},{name:"Pasta cocida",g:200},{name:"Brócoli",g:120}] },
@@ -398,7 +448,7 @@ var DISH_DB = [
     items:[{name:"Pechuga de pollo",g:180},{name:"Quinoa cocida",g:160},{name:"Aguacate",g:70},{name:"Espinacas",g:60}] },
   { name:"Pavo con pasta integral y tomate",             category:"comida", kcal:570, protein:56.5, carbs:70.5, fat:5.9, cost:1.89, prep:20, mainProt:"pavo",     taste:"savory",
     items:[{name:"Pechuga de pavo",g:180},{name:"Pasta cocida",g:220},{name:"Tomate",g:100}] },
-  { name:"Salmón teriyaki con arroz integral",           category:"comida", kcal:739, protein:49.1, carbs:66.8, fat:29.1, cost:9.34, prep:20, mainProt:"salmon",   taste:"savory",
+  { name:"Salmón a la plancha con verduras y arroz integral",           category:"comida", kcal:739, protein:49.1, carbs:66.8, fat:29.1, cost:9.34, prep:20, mainProt:"salmon",   taste:"savory",
     items:[{name:"Salmón",g:200},{name:"Arroz integral cocido",g:220},{name:"Verduras congeladas salteado",g:80}] },
   { name:"Salmón con espinacas y pasta",                 category:"comida", kcal:713, protein:51, carbs:62.5, fat:26.5, cost:8.41, prep:20, mainProt:"salmon",   taste:"savory",
     items:[{name:"Salmón",g:180},{name:"Pasta cocida",g:200},{name:"Espinacas",g:80}] },
@@ -428,7 +478,7 @@ var DISH_DB = [
     items:[{name:"Salmón",g:160},{name:"Tortillas de trigo",g:80},{name:"Aguacate",g:70},{name:"Espinacas",g:60}] },
   { name:"Macarrones con atún y verduras",               category:"comida", kcal:582, protein:46.2, carbs:88.5, fat:4.1, cost:2.01, prep:15, mainProt:"atun",     taste:"savory",
     items:[{name:"Atún al natural",g:140},{name:"Pasta cocida",g:240},{name:"Verduras congeladas salteado",g:100}] },
-  { name:"Arroz con pollo y pimiento",                   category:"comida", kcal:536, protein:49.3, carbs:68.5, fat:5.4, cost:1.83, prep:25, mainProt:"pollo",    taste:"savory",
+  { name:"Arroz con pollo y maíz",                   category:"comida", kcal:536, protein:49.3, carbs:68.5, fat:5.4, cost:1.83, prep:25, mainProt:"pollo",    taste:"savory",
     items:[{name:"Pechuga de pollo",g:190},{name:"Arroz blanco cocido",g:220},{name:"Maíz dulce",g:60}] },
   { name:"Bocadillo de pavo con queso y verduras",       category:"comida", kcal:474, protein:49.5, carbs:40.6, fat:10.8, cost:1.94, prep:5,  mainProt:"pavo",     taste:"savory",
     items:[{name:"Pan integral",g:90,papel:"plato"},{name:"Pechuga de pavo",g:120},{name:"Queso light",g:40},{name:"Tomate",g:60}] },
@@ -444,7 +494,7 @@ var DISH_DB = [
     items:[{name:"Muslo de pollo deshuesado",g:200},{name:"Patata cocida",g:180},{name:"Brócoli",g:120}] },
   { name:"Salmón horneado con quinoa y espinacas",       category:"cena", kcal:636, protein:51.2, carbs:35, fat:30.5, cost:9.57, prep:25, mainProt:"salmon",   taste:"savory",
     items:[{name:"Salmón",g:200},{name:"Quinoa cocida",g:160},{name:"Espinacas",g:100}] },
-  { name:"Merluza al ajillo con verduras",               category:"cena", kcal:290, protein:44.1, carbs:21.6, fat:0.9, cost:3.19, prep:15, mainProt:"merluza",  taste:"savory",
+  { name:"Merluza a la plancha con verduras y tomate",               category:"cena", kcal:290, protein:44.1, carbs:21.6, fat:0.9, cost:3.19, prep:15, mainProt:"merluza",  taste:"savory",
     items:[{name:"Merluza",g:230},{name:"Verduras congeladas salteado",g:150},{name:"Tomate",g:80}] },
   { name:"Bacalao con espinacas y arroz",                category:"cena", kcal:420, protein:43.2, carbs:51.4, fat:2.3, cost:4.24, prep:20, mainProt:"merluza",  taste:"savory",
     items:[{name:"Bacalao",g:200},{name:"Arroz blanco cocido",g:180},{name:"Espinacas",g:80}] },
@@ -464,7 +514,7 @@ var DISH_DB = [
     items:[{name:"Claras de huevo",g:220},{name:"Pavo loncheado",g:80},{name:"Espinacas",g:100}] },
   { name:"Huevos rellenos de atún con ensalada",         category:"cena", kcal:373, protein:40.4, carbs:5.8, fat:21.2, cost:1.91, prep:15, mainProt:"huevo",    taste:"savory",
     items:[{name:"Huevos enteros",g:180},{name:"Atún al natural",g:80},{name:"Tomate",g:80},{name:"Pepino",g:60}] },
-  { name:"Garbanzos al curry con espinacas",             category:"cena", kcal:245, protein:16.4, carbs:24.3, fat:5.7, cost:0.9,  prep:20, mainProt:"legumbre", taste:"savory",
+  { name:"Garbanzos con tomate y espinacas",             category:"cena", kcal:245, protein:16.4, carbs:24.3, fat:5.7, cost:0.9,  prep:20, mainProt:"legumbre", taste:"savory",
     items:[{name:"Garbanzos cocidos",g:220},{name:"Espinacas",g:100},{name:"Tomate",g:100}] },
   { name:"Tofu estofado con arroz y verduras",           category:"cena", kcal:539, protein:30.8, carbs:69.5, fat:14.5, cost:1.69, prep:20, mainProt:"tofu",     taste:"savory",
     items:[{name:"Tofu firme",g:200},{name:"Arroz blanco cocido",g:180},{name:"Verduras congeladas salteado",g:130}] },
@@ -478,7 +528,7 @@ var DISH_DB = [
   // ══════════════════════════════════════════════════════
   { name:"Skyr con miel y almendras",                    category:"snack", kcal:234, protein:21.9, carbs:15.2, fat:9.3, cost:0.73, prep:2,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Skyr natural",g:180},{name:"Almendras",g:15},{name:"Miel",g:10}] },
-  { name:"Yogur griego con plátano y cacao",             category:"snack", kcal:179, protein:11.3, carbs:26.7, fat:3.9, cost:0.53, prep:2,  mainProt:"yogur",    taste:"sweet",
+  { name:"Yogur griego con plátano",             category:"snack", kcal:179, protein:11.3, carbs:26.7, fat:3.9, cost:0.53, prep:2,  mainProt:"yogur",    taste:"sweet",
     items:[{name:"Yogur griego ligero",g:180},{name:"Plátano",g:80}] },
   { name:"Requesón con piña",                            category:"snack", kcal:290, protein:13.6, carbs:21.2, fat:17.5, cost:0.95, prep:2,  mainProt:"queso",    taste:"sweet",
     items:[{name:"Requesón",g:150},{name:"Piña",g:100}] },
@@ -506,7 +556,7 @@ var DISH_DB = [
     items:[{name:"Queso fresco batido 0%",g:180},{name:"Frutos rojos congelados",g:80}] },
   { name:"Huevo duro con zanahoria",                     category:"snack", kcal:218, protein:16.3, carbs:8.3, fat:13.5, cost:0.6,  prep:10, mainProt:"huevo",    taste:"savory",
     items:[{name:"Huevos enteros",g:120},{name:"Zanahoria",g:100}] },
-  { name:"Tofu con pepino y salsa",                    category:"snack", kcal:103, protein:9.5,  carbs:4.4, fat:5.6, cost:0.66, prep:5,  mainProt:"tofu",     taste:"savory",
+  { name:"Tofu dorado con pepino",                    category:"snack", kcal:103, protein:9.5,  carbs:4.4, fat:5.6, cost:0.66, prep:5,  mainProt:"tofu",     taste:"savory",
     items:[{name:"Tofu firme",g:80},{name:"Pepino",g:100}] },
   { name:"Edamame con tortitas de arroz",                category:"snack", kcal:266, protein:15.3, carbs:38.9, fat:6.3, cost:0.7,  prep:6,  mainProt:"tofu",     taste:"savory",
     items:[{name:"Edamame",g:100},{name:"Tortitas de arroz",g:40}] },
@@ -818,7 +868,7 @@ var DISH_DB = [
     items:[{name:"Bacalao",g:200},{name:"Tomate",g:180},{name:"Pimiento",g:80},{name:"Cebolla",g:60},{name:"Ajo",g:6},{name:"Aceite de oliva",g:12}] },
   { name:"Merluza a la plancha con ensalada", category:"cena", kcal:290, protein:38.8, carbs:5.4, fat:10.7, cost:2.89, prep:15, mainProt:"merluza", taste:"savory",
     items:[{name:"Merluza",g:220},{name:"Tomate",g:100},{name:"Pepino",g:80},{name:"Aceite de oliva",g:10}] },
-  { name:"Merluza en salsa verde con espinacas", category:"cena", kcal:309, protein:40.3, carbs:3.3, fat:12.8, cost:2.82, prep:20, mainProt:"merluza", taste:"savory",
+  { name:"Merluza al ajillo con espinacas", category:"cena", kcal:309, protein:40.3, carbs:3.3, fat:12.8, cost:2.82, prep:20, mainProt:"merluza", taste:"savory",
     items:[{name:"Merluza",g:220},{name:"Espinacas",g:70},{name:"Ajo",g:8},{name:"Aceite de oliva",g:12}] },
   { name:"Huevos a la flamenca", category:"cena", kcal:468, protein:31.7, carbs:14.7, fat:31.2, cost:2.02, prep:25, mainProt:"huevo", taste:"savory",
     items:[{name:"Huevos enteros",g:150},{name:"Tomate",g:150},{name:"Pimiento",g:80},{name:"Cebolla",g:60},{name:"Jamón serrano",g:30},{name:"Aceite de oliva",g:10}] },
@@ -1032,7 +1082,7 @@ var DISH_DB = [
     items:[{name:"Muslo de pollo deshuesado",g:200},{name:"Pimiento",g:80},{name:"Cebolla",g:60},{name:"Tomate",g:150},{name:"Ajo",g:3},{name:"Aceite de oliva",g:10},{name:"Jamón serrano",g:10}] },
   { name:"Albóndigas en salsa de tomate", category:"cena", kcal:505, protein:33.8, carbs:21.7, fat:32.3, cost:1.9, prep:30, mainProt:"ternera", taste:"savory",
     items:[{name:"Carne picada mixta",g:150},{name:"Pan blanco",g:20},{name:"Huevos enteros",g:30},{name:"Tomate",g:200},{name:"Cebolla",g:40},{name:"Ajo",g:3},{name:"Aceite de oliva",g:10}] },
-  { name:"Pimientos rellenos de ternera", category:"cena", kcal:602, protein:32.4, carbs:52.3, fat:29.8, cost:2.07, prep:40, mainProt:"ternera", taste:"savory",
+  { name:"Pimientos rellenos de carne y arroz", category:"cena", kcal:602, protein:32.4, carbs:52.3, fat:29.8, cost:2.07, prep:40, mainProt:"ternera", taste:"savory",
     items:[{name:"Pimiento",g:200},{name:"Carne picada mixta",g:150},{name:"Arroz blanco cocido",g:120},{name:"Tomate",g:100},{name:"Cebolla",g:40},{name:"Aceite de oliva",g:10}] },
   { name:"Revuelto de champiñones y gambas", category:"comida", kcal:452, protein:43.3, carbs:3, fat:28.7, cost:4.22, prep:15, mainProt:"gamba", taste:"savory",
     items:[{name:"Huevos enteros",g:150},{name:"Champiñones",g:150},{name:"Gamba cocida",g:100},{name:"Ajo",g:3},{name:"Aceite de oliva",g:10}] },
@@ -1100,6 +1150,6 @@ var DISH_DB = [
     items:[{name:"Pechuga de pavo",g:180},{name:"Zanahoria",g:100},{name:"Calabacín",g:100},{name:"Cebolla",g:50},{name:"Aceite de oliva",g:10}] },
   { name:"Ternera magra al horno con patata y pimiento", category:"cena", kcal:529, protein:46.5, carbs:50.1, fat:17.1, cost:3.9, prep:40, mainProt:"ternera", taste:"savory",
     items:[{name:"Ternera magra",g:180},{name:"Patata cocida",g:200},{name:"Pimiento",g:100},{name:"Cebolla",g:40},{name:"Aceite de oliva",g:10}] },
-  { name:"Garbanzos con pollo y tomate al curry", category:"cena", kcal:439, protein:44.6, carbs:21.8, fat:16.6, cost:1.97, prep:30, mainProt:"pollo", taste:"savory",
+  { name:"Garbanzos con pollo, tomate y espinacas", category:"cena", kcal:439, protein:44.6, carbs:21.8, fat:16.6, cost:1.97, prep:30, mainProt:"pollo", taste:"savory",
     items:[{name:"Garbanzos cocidos",g:150},{name:"Pechuga de pollo",g:150},{name:"Tomate",g:100},{name:"Cebolla",g:40},{name:"Espinacas",g:60},{name:"Aceite de oliva",g:10}] },
 ];

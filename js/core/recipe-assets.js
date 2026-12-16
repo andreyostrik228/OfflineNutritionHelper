@@ -82,6 +82,8 @@ function recetaIdiomaConTabla(idioma) {
  */
 function recetaPasos(nombre) {
   if (!nombre) return null;
+  // Plan guardado con un nombre antiguo (DISH_NAME_RENAMES, dishes.js).
+  if (typeof nombrePlatoVigente === "function") nombre = nombrePlatoVigente(nombre);
   if (typeof DISH_STEPS !== "undefined" && DISH_STEPS &&
       Object.prototype.hasOwnProperty.call(DISH_STEPS, nombre)) {
     return DISH_STEPS[nombre];

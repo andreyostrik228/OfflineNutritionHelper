@@ -127,7 +127,15 @@ registerFoodTable("en", {
   "Rape": "Monkfish",
   "Salmón": "Salmon",
   "Sardinas en lata": "Tinned sardines",
-  "Opción no disponible": "Option not available"
+  "Opción no disponible": "Option not available",
+  // Platos renombrados el 2026-12-16 que la composición por piezas no
+  // arma bien (coma en la lista, adjetivo detrás, "rellenos de").
+  "Avena cremosa con huevo": "Creamy oats with egg",
+  "Batido de skyr con avena, plátano y cacahuete": "Skyr shake with oats, banana and peanuts",
+  "Tostadas de pan de molde con queso fresco y salmón": "Toast with fresh cheese and salmon",
+  "Tofu dorado con pepino": "Golden tofu with cucumber",
+  "Pimientos rellenos de carne y arroz": "Peppers stuffed with meat and rice",
+  "Garbanzos con pollo, tomate y espinacas": "Chickpeas with chicken, tomato and spinach"
 });
 
 /**

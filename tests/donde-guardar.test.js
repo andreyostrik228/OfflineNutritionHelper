@@ -82,9 +82,9 @@ function run(t) {
       var c = s.resolveExpiry({ grams: 2300, acquiredAt: "2026-11-04" }, clave, "2026-11-11");
       assert.strictEqual(c.tier, "ok", clave + " a la semana de comprarlo");
     });
-    // La patata cocida al vacío sí es de nevera y de pocos días.
-    assert.strictEqual(s.dondeGuardar("patata cocida", null, false), "nevera");
-    assert.strictEqual(s.isPerishable("patata cocida"), true);
+    // La patata se compra cruda: despensa y semanas, no nevera y 4 días.
+    assert.strictEqual(s.dondeGuardar("patata cocida", null, false), "despensa");
+    assert.strictEqual(s.isPerishable("patata cocida"), false);
   });
 
   // El sandbox grande se monta UNA vez y lo usan las dos pruebas de abajo.

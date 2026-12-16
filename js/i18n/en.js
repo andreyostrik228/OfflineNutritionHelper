@@ -695,6 +695,7 @@ registerI18nTable("en", {
   "ui.planes_n_ingredientes": "{n} ingredients",
   "ui.planes_compra_de_n_dias": "shopping for {n} days",
   "ui.toma_acompanamiento": "side",
+  "ui.en_seco": "≈ {g} dry",
   "ui.toma_de_postre": "for dessert",
   "ui.cambio_sin_despensa_titulo": "Nothing suitable in the pantry",
   "ui.cambio_sin_despensa_cuerpo": "What you have at home doesn't make another option for “{toma}”. Find a dish that needs something from the shop?",

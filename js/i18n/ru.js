@@ -702,6 +702,7 @@ registerI18nTable("ru", {
   "ui.planes_n_ingredientes": "ингредиентов: {n}",
   "ui.planes_compra_de_n_dias": "покупки на {n} дн.",
   "ui.toma_acompanamiento": "дополнение",
+  "ui.en_seco": "≈ {g} в сухом виде",
   "ui.toma_de_postre": "на десерт",
   "ui.cambio_sin_despensa_titulo": "В кладовой нет подходящего",
   "ui.cambio_sin_despensa_cuerpo": "Из того, что есть дома, другой вариант для «{toma}» не получается. Подобрать блюдо, для которого нужно что-то купить?",

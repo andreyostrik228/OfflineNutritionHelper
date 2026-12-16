@@ -120,8 +120,12 @@ var SHELF_LIFE = {
   "naranja": { storage: "despensa", days: 14 },
   "manzana": { storage: "despensa", days: 21 },
 
-  // ── Cocinados y de cuchara (ya preparados, se estropean rápido) ─────
-  "patata cocida": { storage: "nevera", days: 4 },
+  // ── Patata: se compra CRUDA ─────────────────────────────────────────
+  // El rol se llama "patata cocida" porque el plato la pesa cocida, pero
+  // lo que entra en casa es patata cruda, que aguanta semanas en un sitio
+  // fresco y oscuro. Hasta el 2026-12-16 decía "nevera, 4 días", como si
+  // fuera patata ya cocida al vacío.
+  "patata cocida": { storage: "despensa", days: 30 },
 
   // ── Arroz, pasta y grano: se COMPRAN SECOS ──────────────────────────
   // El rol se llama "cocido" porque el plato lo pesa cocido, pero lo que
@@ -215,9 +219,8 @@ var PERISHABLE_KEYS = {
   // Fruta
   "fresas": true, "aguacate": true, "pina": true, "platano": true, "kiwi": true,
   "naranja": true, "manzana": true,
-  // Cocinados. El arroz, la pasta y el grano NO están: se compran secos
-  // (ver arriba, "se COMPRAN SECOS").
-  "patata cocida": true
+  // El arroz, la pasta y el grano NO están: se compran secos (ver arriba,
+  // "se COMPRAN SECOS"). La patata tampoco: se compra cruda y aguanta.
 };
 
 /**

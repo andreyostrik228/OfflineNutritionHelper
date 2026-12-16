@@ -246,7 +246,7 @@ function run(t) {
       "las gambas son un ingrediente, no una nacionalidad");
     assert.strictEqual(s.getDishCuisine("Tortilla espanola con ensalada".replace("espanola", "española")), "espanola",
       "esto SI es identidad de plato");
-    assert.strictEqual(s.getDishCuisine("Pollo tikka masala con arroz integral"), "internacional");
+    assert.strictEqual(s.getDishCuisine("Burrito de pollo con arroz integral"), "internacional");
   });
 
   t.test("sin preferencia de cocina el sesgo es EXACTAMENTE 0 (golden-masters intactos)", function () {

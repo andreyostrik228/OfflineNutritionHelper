@@ -46,6 +46,25 @@ Lo pedido: «указывать, сколько времени у тебя ес�
 - **No hizo falta** preferir lo «de la noche antes» (`makeAhead`) con un desayuno
   corto: 59 de los 69 desayunos ya se hacen en 10 min o menos.
 
+## Recetas «Cómo cocinar» revisadas, 2026-12-16 (sello `20261216c`, 1417 tests)
+
+El dueño: «Мне не нравятся "как готовить" … сайт часто придумывает продукты или
+просто даёт неправильные инструкции». Los pasos se escribieron con Haiku y
+mezclaban ingredientes que el plato no lleva, aceite de más y equipo que no se usa.
+
+| Qué | Dónde | Estado |
+|---|---|---|
+| Pasos de 283 platos corregidos contra sus ingredientes reales: fuera productos inventados (sarraceno, tempeh, pavo picado…), cereal pesado EN SECO, marisco ya cocido que solo se calienta, aceite en «unas gotas» donde el plato no lo lleva en la lista, desalado del bacalao antes de todo | `js/data/dish-steps.js` | **Hecho** |
+| 30 platos renombrados para que el nombre diga lo que lleva; los planes guardados con el nombre viejo siguen funcionando (`DISH_NAME_RENAMES` + `nombrePlatoVigente()` en `getDishInstructions`, `getDishCuisine`, `recetaPasos` y `tDish`) | `js/data/dishes.js`, `dish-instructions.js`, `dish-cuisine.js`, `js/i18n/food-*.js` | **Hecho** |
+| Equipo de 116 platos: olla si hay cocción, sin microondas que no se usa, sin «ninguno» junto a otro | `js/data/dish-instructions.js` | **Hecho** |
+| Cereal cocido con su peso en seco al lado («≈ 80 g en seco»; arroz 2,8, pasta 2,3, cuscús 2,8, quinoa 2,7) | `js/data/packaging.js` (`COOKED_DRY_YIELD`, `gramosEnSeco`), `js/ui/render.js` (`formatDryWeight`), `ui.en_seco` en los 4 idiomas | **Hecho** |
+| La patata cocida se compra cruda: «bolsa», despensa 30 días, no perecedera | `js/data/packaging.js`, `shelf-life.js`, `js/i18n/packages-*.js` | **Hecho** |
+| Traducción de los pasos: 488 frases nuevas en inglés, ruso y ucraniano (tandas en 26, ru 22, uk 24) y 597 claves que ya no salían quitadas; cobertura 100% | `scripts/i18n/tandas/`, `js/i18n/steps-*.js` | **Hecho** |
+
+Auditoría que queda en el scratchpad de la sesión, no en el repo: léxico de cada
+paso contra los ingredientes del plato. Lo que aún marca son falsos positivos
+(«más seco que el pollo», «sartén sin aceite»).
+
 ## Segunda vuelta por el Chrome del dueño: «hasta que quede perfecto», 2026-11-10/11 (sello `20261111d`, 1410 tests)
 
 El dueño: «можешь полностью проверить мой сайт именно в хроме, просто делать

@@ -857,6 +857,9 @@ function renderFoodRow(item, storeId) {
         '</div>' +
         '<div class="food-meta">' +
           formatQuantityPhrase(item.grams, info, item.name, storeId, item.papel) +
+          // Arroz, pasta, cuscús y quinoa van en gramos COCIDOS, y la receta
+          // dice que se pesen en seco: aquí va lo que pesa del paquete.
+          formatDryWeight(item.name, item.grams) +
           (hasRealMacros
             // Las letras pasan por t(): "P / C / G" son iniciales españolas
             // (en inglés la grasa es F, en ruso es Б / У / Ж) y estaban
@@ -1047,6 +1050,20 @@ function etiquetaDeRacion(label, n) {
     return pluralizeServingLabel(label, n);
   }
   return pluralize(label, n);
+}
+
+/**
+ * "· ≈ 65 g en seco" para los cereales que se miden cocidos
+ * (COOKED_DRY_YIELD, packaging.js); "" para todo lo demás.
+ * @param {string} name
+ * @param {number} grams
+ * @returns {string}
+ */
+function formatDryWeight(name, grams) {
+  if (typeof gramosEnSeco !== "function") return "";
+  var seco = gramosEnSeco(name, grams);
+  if (!seco) return "";
+  return ' <span class="food-qty__seco">· ' + escapeHtml(tFormat("ui.en_seco", { g: fmtUnit(seco, "g") })) + "</span>";
 }
 
 /**
